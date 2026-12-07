@@ -12,6 +12,8 @@ local SECRET = {}
 
 local state, frames, timers, printed, blocked
 local bagScans = 0
+local macros, cursor = {}, nil    -- las macros del juego: sobreviven a /reload y son de la cuenta
+local macroEdits = 0
 
 -- ------------------------------------------------------------------ marcos
 
@@ -100,7 +102,9 @@ local function Setup(opts)
             return bag == 0 and 1 or 0
         end,
         GetContainerItemInfo = function(bag, slot)
-            if bag == 0 and slot == 1 then return { hyperlink = opts.item or GREEN, quality = 2, iconFileID = 123 } end
+            if bag == 0 and slot == 1 and not state.bagEmpty then
+                return { hyperlink = opts.item or GREEN, quality = 2, iconFileID = 123 }
+            end
         end,
     }
     C_Item = {
@@ -127,6 +131,34 @@ local function Setup(opts)
         GetProfessionInfo = function() return "Profesion", 1, 1, 300, 0, 0, opts.profSkill end
         if opts.noProfessions then GetProfessions, GetProfessionInfo = nil, nil end
     end
+
+    -- en este cliente los limites estan en Constants, no sueltos
+    MAX_ACCOUNT_MACROS, MAX_CHARACTER_MACROS = nil, nil
+    Constants = { MacroConsts = { MAX_ACCOUNT_MACROS = 120, MAX_CHARACTER_MACROS = 30 } }
+    MacroFrame = nil      -- la ventana de macros se carga al abrirla
+    GetNumMacros = function() return opts.general or #macros, opts.own or 0 end
+    GetMacroIndexByName = function(name)
+        for i, m in ipairs(macros) do if m.name == name then return i end end
+        return 0
+    end
+    GetMacroInfo = function(index)
+        local m = macros[index]
+        if m then return m.name, m.icon, m.body end
+    end
+    CreateMacro = function(name, icon, body, perCharacter)
+        if state.combat then error("blocked in combat") end
+        macros[#macros + 1] = { name = name, icon = icon, body = body, perCharacter = perCharacter }
+        return #macros
+    end
+    -- nombre o icono en nil: se quedan como estan
+    EditMacro = function(index, name, icon, body)
+        if state.combat then error("blocked in combat") end
+        local m = macros[index]
+        m.name, m.icon, m.body = name or m.name, icon or m.icon, body or m.body
+        macroEdits = macroEdits + 1
+        return index
+    end
+    PickupMacro = function(index) cursor = index end
 
     SlashCmdList = {}
     strlower = string.lower
@@ -199,6 +231,11 @@ local function ShowCheck(ui) return ui.options.checks[1] end
 local function Mark(ui) return ShowCheck(ui).strings[1].text end
 local function Click(ui) local check = ShowCheck(ui); check.scripts.OnClick(check) end
 local function Ticked(ui) return Mark(ui) == ui.ns.style.TICK end
+
+local function GamepadCheck(ui) return ui.options.checks[2] end
+local function ClickGamepad(ui) local check = GamepadCheck(ui); check.scripts.OnClick(check) end
+local function GamepadTicked(ui) return GamepadCheck(ui).strings[1].text == ui.ns.style.TICK end
+local function Order(ui) return ui.button:GetAttribute("macrotext") or "" end
 
 local MACRO = "/cast Disenchant\n/use 0 1"
 
@@ -337,6 +374,141 @@ ui = Login(nil, { knows = true, item = "|cff1eff00|Hitem:2589::::::::22:::::::|h
 expect("otro material verde no", ui.button:GetAttribute("macrotext"), "")
 expect("nada bloqueado", #blocked, 0)
 
+print("-- sin modo mando, oculto no guarda la orden vieja")
+ui = Login(nil, { knows = true })
+expect("apunta", Order(ui), MACRO)
+expect("modo mando apagado de serie", DisenchantForeverDB.mando, false)
+ui.Slash("")
+expect("al ocultarlo se vacia la orden", Order(ui), "")
+scans = bagScans
+ui.Fire("BAG_UPDATE_DELAYED")
+expect("y sigue sin recorrer las bolsas", bagScans, scans)
+ui.Slash("")
+expect("al mostrarlo vuelve a apuntar", Order(ui), MACRO)
+
+local MACRO_BODY = "#showtooltip Disenchant\n" .. MACRO
+local EMPTY_BODY = "#showtooltip Disenchant"
+local function MacroText() return macros[1] and macros[1].body end
+
+print("-- modo mando: la macro sigue al objeto")
+macros, cursor = {}, nil
+ui = Login({ hidden = true }, { knows = true })
+expect("oculto y sin orden", Order(ui), "")
+ui.Slash("options")
+expect("casilla sin marcar", GamepadTicked(ui), false)
+ClickGamepad(ui)
+expect("la casilla lo activa", DisenchantForeverDB.mando, true)
+expect("casilla marcada", GamepadTicked(ui), true)
+expect("crea la macro", #macros, 1)
+expect("nombre", macros[1] and macros[1].name, "Dis. Forever")
+expect("general", macros[1] and macros[1].perCharacter, nil)
+expect("apunta al objeto", MacroText(), MACRO_BODY)
+expect("lo dice", Said('the macro "Dis. Forever" follows'), true)
+expect("el boton oculto sigue sin orden", Order(ui), "")
+expect("al cursor solo con Crear macro", cursor, nil)
+
+print("-- la macro sigue a las bolsas")
+state.bagEmpty = true
+ui.Fire("BAG_UPDATE_DELAYED")
+expect("sin nada: la macro no hace nada", MacroText(), EMPTY_BODY)
+state.bagEmpty = false
+ui.Fire("BAG_UPDATE_DELAYED")
+expect("vuelve a apuntar", MacroText(), MACRO_BODY)
+local edits = macroEdits
+ui.Fire("BAG_UPDATE_DELAYED")
+expect("sin cambios no la reescribe", macroEdits, edits)
+ui.Slash("")
+expect("con el boton visible, los dos apuntan", Order(ui) == MACRO and MacroText() == MACRO_BODY, true)
+
+print("-- /reload y otros personajes")
+ui = Login(Saved(), { knows = true })
+expect("tras /reload sigue apuntando", MacroText(), MACRO_BODY)
+ui = Login(nil, { knows = true })
+expect("otro personaje sin modo mando la vacia", MacroText(), EMPTY_BODY)
+expect("y no crea otra", #macros, 1)
+ui = Login({ mando = true }, { knows = true })
+expect("uno con modo mando la vuelve a apuntar", MacroText(), MACRO_BODY)
+
+print("-- combate y ventana de macros")
+state.combat = true
+state.bagEmpty = true
+ui.Fire("BAG_UPDATE_DELAYED")
+expect("en combate no se toca", MacroText(), MACRO_BODY)
+expect("nada bloqueado", #blocked, 0)
+state.combat = false
+ui.Fire("PLAYER_REGEN_ENABLED")
+expect("al salir se pone al dia", MacroText(), EMPTY_BODY)
+MacroFrame = NewFrame()
+ui.Fire("ADDON_LOADED", "Blizzard_MacroUI")
+state.bagEmpty = false
+ui.Fire("BAG_UPDATE_DELAYED")
+expect("con la ventana de macros abierta espera", MacroText(), EMPTY_BODY)
+MacroFrame:Hide()
+MacroFrame.scripts.OnHide(MacroFrame)
+expect("al cerrarla se pone al dia", MacroText(), MACRO_BODY)
+MacroFrame = nil
+
+print("-- apagar y encender")
+ui.Slash("gamepad")
+expect("se apaga", DisenchantForeverDB.mando, false)
+expect("la macro se vacia", MacroText(), EMPTY_BODY)
+expect("lo dice", Said("gamepad mode off"), true)
+state.combat = true
+ui.Slash("gamepad")
+expect("se enciende en combate: nada bloqueado", #blocked, 0)
+expect("en combate espera", MacroText(), EMPTY_BODY)
+state.combat = false
+ui.Fire("PLAYER_REGEN_ENABLED")
+expect("al salir apunta", MacroText(), MACRO_BODY)
+
+print("-- crear la macro")
+macros, cursor = {}, nil
+ui = Login(nil, { knows = true })
+ui.Slash("macro")
+expect("sin modo mando: lo pide", Said("turn on gamepad mode first"), true)
+expect("y no crea nada", #macros, 0)
+ui.Slash("gamepad")
+ui.Slash("options")
+ui.options.macro.scripts.OnClick(ui.options.macro)
+expect("no crea otra", #macros, 1)
+expect("en el cursor", cursor, 1)
+expect("lo dice", Said('macro "Dis. Forever" ready'), true)
+macros = {}
+ui.Fire("BAG_UPDATE_DELAYED")
+expect("si el jugador la borra, no vuelve sola", #macros, 0)
+ui.Slash("macro")
+expect("Crear macro la hace otra vez", #macros, 1)
+expect("y ya apunta", MacroText(), MACRO_BODY)
+state.combat = true
+ui.Slash("macro")
+expect("en combate no", Said("cannot be made in combat"), true)
+state.combat = false
+
+macros = {}
+ui = Login({ mando = true }, { knows = true, general = 120 })
+ui.Slash("macro")
+expect("generales llenas: del personaje", macros[1] and macros[1].perCharacter, true)
+macros = {}
+ui = Login({ mando = true }, { knows = true, general = 120, own = 30 })
+ui.Slash("macro")
+expect("todo lleno: lo dice", Said("no free macro slots"), true)
+expect("y no crea nada", #macros, 0)
+ui = Login({ mando = true }, { knows = true })
+CreateMacro = function() error("boom") end
+ui.Slash("macro")
+expect("si el juego falla, lo dice", Said("did not let me make the macro"), true)
+
+print("-- ventanita y diagnostico del modo mando")
+macros = {}
+ui = Login(nil, { knows = true })
+ui.Slash("options")
+GamepadCheck(ui).scripts.OnEnter(GamepadCheck(ui))
+expect("la ventanita nombra la macro", GameTooltip.lines[2],
+    'Keeps the macro "Dis. Forever" aimed at the next item, with the button shown or hidden.')
+ui.Slash("status")
+expect("diagnostico", Said('gamepad mode: no | macro "Dis. Forever": none'), true)
+expect("nada bloqueado", #blocked, 0)
+
 print("-- textos")
 ui = Login(nil, { knows = true })
 ui.button.scripts.OnEnter(ui.button)
@@ -350,7 +522,20 @@ expect("diagnostico", Said("visibility: auto"), true)
 
 local NEW = { "/dis options opens the options window.", "the button will show when combat ends.",
     "the button will hide when combat ends.",
-    "this character does not know Disenchant, so the button stays hidden. |cffffd100/dis|r shows it." }
+    "this character does not know Disenchant, so the button stays hidden. |cffffd100/dis|r shows it.",
+    "Gamepad mode (macro)", "Create macro",
+    'Keeps the macro "%s" aimed at the next item, with the button shown or hidden.',
+    "Put it on an action bar or bind it to a gamepad button.",
+    '"Create macro" makes it and puts it on your cursor.',
+    "The addon rewrites it whenever your bags change.",
+    'gamepad mode on: the macro "%s" follows the next item, with the button shown or hidden.',
+    'gamepad mode off: the macro "%s" does nothing until you turn it back on.',
+    "turn on gamepad mode first: |cffffd100/dis gamepad|r or the options window.",
+    "macros cannot be made in combat.", "no free macro slots: delete one in /macro and try again.",
+    "the game did not let me make the macro: %s",
+    'macro "%s" ready and on your cursor: drop it on an action bar. It is also in /macro.',
+    "  |cffffd100/dis gamepad|r - gamepad mode: a macro that follows the next item",
+    "  |cffffd100/dis macro|r - make that macro and put it on your cursor" }
 local languages = 0
 for lang, texts in pairs(ui.ns.L) do
     languages = languages + 1

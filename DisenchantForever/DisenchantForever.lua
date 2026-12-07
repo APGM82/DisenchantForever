@@ -18,6 +18,7 @@ local DEFAULTS = {
     epicos     = false,     -- epicos fuera por defecto
     raros      = true,
     materiales = true,      -- lo que da al desencantar, en las ventanitas de objetos y del boton
+    mando      = false,     -- modo mando: oculto sigue apuntando, para pulsarlo con una macro
     locked     = false,
     point      = "CENTER",
     relPoint   = "CENTER",
@@ -354,12 +355,88 @@ end
 
 -- ------------------------------------------------------------------ boton
 
+-- lo que lleva el boton, y la macro en modo mando: el hechizo y luego el objeto
+local function Order(target)
+    return string.format("/cast %s\n/use %d %d", spellName, target.bag, target.slot)
+end
+
+-- deja el boton sin orden; en combate no se puede, se hace al salir
+local function Disarm()
+    current = nil
+    local macro = button:GetAttribute("macrotext")
+    if not macro or macro == "" then return end
+    if InCombat() then
+        pending = true
+        return
+    end
+    pending = nil
+    button:SetAttribute("macrotext", "")
+end
+
+-- ------------------------------------------------------- la macro del mando
+-- Para jugar con mando: el addon reescribe una macro normal con la orden del
+-- boton cada vez que cambian las bolsas. Va en la barra de acciones o en un
+-- boton del mando, y no depende del boton: funciona oculto o visible.
+-- (Un /click al boton no sirve: este cliente no deja que llegue.)
+
+local MACRO_NAME = "Dis. Forever"   -- 16 letras como mucho; igual en todos los idiomas
+local MACRO_ICON = "INV_MISC_QUESTIONMARK"  -- la interrogacion: el icono lo pone #showtooltip
+
+local macroPending      -- macro por poner al dia: en combate o con la ventana de macros abierta
+
+local function MacroIndex()
+    return GetMacroIndexByName and GetMacroIndexByName(MACRO_NAME) or 0
+end
+
+-- icono y ventanita del hechizo; la orden, solo en modo mando y con algo que desencantar
+local function MacroBody(target)
+    local head = spellName and ("#showtooltip " .. spellName) or "#showtooltip"
+    if not db.mando or not target or not spellName then return head end
+    return head .. "\n" .. Order(target)
+end
+
+-- pone al dia la macro si existe; crearla es cosa del jugador.
+-- Sin modo mando se vacia: es general y otro personaje pudo dejarla
+-- apuntando a un hueco de sus bolsas.
+local function SyncMacro(target)
+    local index = MacroIndex()
+    if index == 0 then
+        macroPending = nil
+        return
+    end
+    local body = MacroBody(target)
+    local _, _, now = GetMacroInfo(index)
+    if now == body then
+        macroPending = nil
+        return
+    end
+    -- con la ventana de macros abierta se pisaria lo que el jugador escribe
+    if InCombat() or (MacroFrame and MacroFrame:IsShown()) then
+        macroPending = true
+        return
+    end
+    macroPending = nil
+    -- nombre e icono sin tocar, como hace la ventana de macros
+    pcall(EditMacro, index, nil, nil, body)
+end
+
 function Refresh()
     if not button then return end
     if RefreshOptions then RefreshOptions() end
 
-    -- oculto no hace falta mirar las bolsas: al mostrarlo se refresca
-    if not button:IsShown() then return end
+    local shown = button:IsShown()
+
+    -- oculto y sin modo mando no hace falta mirar las bolsas: al mostrarlo se refresca
+    local target, total
+    if shown or db.mando then target, total = FindNext() end
+
+    SyncMacro(target)
+
+    -- oculto, sin orden: si algo lo pulsara, usaria lo que haya ahora en ese hueco
+    if not shown then
+        Disarm()
+        return
+    end
 
     -- en combate no se puede tocar; se hace al salir
     if InCombat() then
@@ -367,8 +444,6 @@ function Refresh()
         return
     end
     pending = nil
-
-    local target, total = FindNext()
 
     if not target or not spellName then
         current = nil
@@ -380,8 +455,7 @@ function Refresh()
             or ("|cffff5555" .. L["no spell"] .. "|r"))
     else
         current = target.link
-        button:SetAttribute("macrotext",
-            string.format("/cast %s\n/use %d %d", spellName, target.bag, target.slot))
+        button:SetAttribute("macrotext", Order(target))
 
         icon:SetTexture(target.texture or "Interface\\Icons\\INV_Enchant_Disenchant")
         icon:SetDesaturated(false)
@@ -448,6 +522,80 @@ local function NoticeHidden()
     Say("this character does not know Disenchant, so the button stays hidden. |cffffd100/dis|r shows it.")
 end
 
+-- --------------------------------------------------------- crear la macro
+
+-- la crea si no esta; nil si no se pudo (y lo dice)
+local function EnsureMacro()
+    local index = MacroIndex()
+    if index > 0 then return index end
+    if InCombat() then
+        Say("macros cannot be made in combat.")
+        return nil
+    end
+
+    -- generales, que valen para todos los personajes; si no caben, del personaje
+    local limits = (Constants and Constants.MacroConsts) or {}
+    local maxGeneral = limits.MAX_ACCOUNT_MACROS or MAX_ACCOUNT_MACROS or 120
+    local maxOwn = limits.MAX_CHARACTER_MACROS or MAX_CHARACTER_MACROS or 18
+    local general, own = 0, 0
+    if GetNumMacros then general, own = GetNumMacros() end
+    local perCharacter
+    if (general or 0) >= maxGeneral then
+        if (own or 0) >= maxOwn then
+            Say("no free macro slots: delete one in /macro and try again.")
+            return nil
+        end
+        perCharacter = true
+    end
+
+    local ok, err = pcall(CreateMacro, MACRO_NAME, MACRO_ICON, MacroBody(nil), perCharacter)
+    if not ok then
+        Say("the game did not let me make the macro: %s", tostring(err))
+        return nil
+    end
+    index = MacroIndex()
+    return index > 0 and index or nil
+end
+
+local function SetGamepad(on)
+    db.mando = on and true or false
+    local ready = not db.mando or EnsureMacro()
+    Refresh()
+    if not db.mando then
+        Say("gamepad mode off: the macro \"%s\" does nothing until you turn it back on.", MACRO_NAME)
+    elseif ready then
+        Say("gamepad mode on: the macro \"%s\" follows the next item, with the button shown or hidden.", MACRO_NAME)
+    end
+end
+
+-- la crea si hace falta y la deja en el cursor, para soltarla en la barra
+local function MakeMacro()
+    if not db.mando then
+        Say("turn on gamepad mode first: |cffffd100/dis gamepad|r or the options window.")
+        return
+    end
+    if InCombat() then
+        Say("macros cannot be made in combat.")
+        return
+    end
+    if not EnsureMacro() then return end
+    Refresh()
+
+    local index = MacroIndex()
+    if index > 0 and PickupMacro then PickupMacro(index) end
+    Say("macro \"%s\" ready and on your cursor: drop it on an action bar. It is also in /macro.", MACRO_NAME)
+end
+
+-- la ventana de macros se carga al abrirla; al cerrarla, lo que quedo pendiente
+local macroFrameHooked
+local function HookMacroFrame()
+    if macroFrameHooked or not MacroFrame then return end
+    macroFrameHooked = true
+    MacroFrame:HookScript("OnHide", function()
+        if macroPending and db then Refresh() end
+    end)
+end
+
 -- --------------------------------------------------------------- vetados
 
 local function BanCurrent()
@@ -511,7 +659,7 @@ end
 local ROW_HEIGHT, MAX_ROWS = 20, 5
 local listOffset = 0
 
-local function MakeCheck(parent, labelKey, getter, setter)
+local function MakeCheck(parent, labelKey, getter, setter, tooltip)
     local check = CreateFrame("Button", nil, parent)
     check:SetSize(18, 18)
 
@@ -528,6 +676,15 @@ local function MakeCheck(parent, labelKey, getter, setter)
         Refresh()
         RefreshOptions()
     end)
+    -- antes de S.Check, que engancha su brillo detras
+    if tooltip then
+        check:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            tooltip(GameTooltip)
+            GameTooltip:Show()
+        end)
+        check:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    end
     S.Check(check)
 
     check.Update = function()
@@ -549,9 +706,19 @@ local function MakeButton(parent, width, labelKey, onClick)
     return S.Button(btn)
 end
 
+local function GamepadTooltip(tooltip)
+    tooltip:AddLine(L["Gamepad mode (macro)"])
+    tooltip:AddLine(string.format(
+        L["Keeps the macro \"%s\" aimed at the next item, with the button shown or hidden."], MACRO_NAME),
+        1, 1, 1, true)
+    tooltip:AddLine(L["Put it on an action bar or bind it to a gamepad button."], 1, 1, 1, true)
+    tooltip:AddLine(L["\"Create macro\" makes it and puts it on your cursor."], 1, 1, 1, true)
+    tooltip:AddLine(L["The addon rewrites it whenever your bags change."], 0.6, 0.6, 0.6, true)
+end
+
 local function BuildOptions()
     options = CreateFrame("Frame", "DisenchantForeverOpciones", UIParent)
-    options:SetSize(330, 430)
+    options:SetSize(330, 456)
     options:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
     options:SetFrameStrata("DIALOG")
     options:SetClampedToScreen(true)
@@ -571,52 +738,64 @@ local function BuildOptions()
     local showCheck = MakeCheck(options, "Show the button", WantShown, SetShownByChoice)
     showCheck:SetPoint("TOPLEFT", 16, -44)
 
+    local gamepadCheck = MakeCheck(options, "Gamepad mode (macro)",
+        function() return db.mando end, SetGamepad, GamepadTooltip)
+    gamepadCheck:SetPoint("TOPLEFT", 16, -70)
+
+    -- solo sirve con el modo mando: sin el, apagado
+    local macroButton = MakeButton(options, 110, "Create macro", MakeMacro)
+    macroButton:SetPoint("TOPRIGHT", -16, -68)
+    macroButton.SetActive = function(self, on)
+        self:SetEnabled(on)
+        self:SetAlpha(on and 1 or 0.35)
+    end
+
     local lockCheck = MakeCheck(options, "Lock in place",
         function() return db.locked end,
         function(value) db.locked = value end)
-    lockCheck:SetPoint("TOPLEFT", 16, -70)
+    lockCheck:SetPoint("TOPLEFT", 16, -96)
 
     local blueCheck = MakeCheck(options, "Include blue items",
         function() return db.raros end,
         function(value) db.raros = value end)
-    blueCheck:SetPoint("TOPLEFT", 16, -100)
+    blueCheck:SetPoint("TOPLEFT", 16, -126)
 
     local epicCheck = MakeCheck(options, "Include epics (careful)",
         function() return db.epicos end,
         function(value) db.epicos = value end)
-    epicCheck:SetPoint("TOPLEFT", 16, -126)
+    epicCheck:SetPoint("TOPLEFT", 16, -152)
 
     local materialsCheck = MakeCheck(options, "Show disenchanting materials",
         function() return db.materiales end,
         function(value) db.materiales = value end)
-    materialsCheck:SetPoint("TOPLEFT", 16, -156)
+    materialsCheck:SetPoint("TOPLEFT", 16, -182)
 
     local resetButton = MakeButton(options, 120, "Reset position", ResetPosition)
-    resetButton:SetPoint("TOPLEFT", 16, -184)
+    resetButton:SetPoint("TOPLEFT", 16, -210)
 
     local diagButton = MakeButton(options, 150, "Diagnosis to chat", function()
         PrintState()
     end)
-    diagButton:SetPoint("TOPLEFT", 146, -184)
+    diagButton:SetPoint("TOPLEFT", 146, -210)
 
     -- estado
     local status = options:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    status:SetPoint("TOPLEFT", 16, -216)
+    status:SetPoint("TOPLEFT", 16, -242)
     status:SetTextColor(unpack(S.colors.dim))
 
     -- lista de vetados
     local listTitle = S.Header(options:CreateFontString(nil, "OVERLAY", "GameFontNormal"), 16)
-    listTitle:SetPoint("TOPLEFT", 16, -238)
+    listTitle:SetPoint("TOPLEFT", 16, -264)
     listTitle:SetText(L["Banned items"])
 
     local listEdge = options:CreateTexture(nil, "BACKGROUND")
-    listEdge:SetPoint("TOPLEFT", 14, -258)
+    listEdge:SetPoint("TOPLEFT", 14, -284)
     listEdge:SetPoint("BOTTOMRIGHT", -14, 44)
     listEdge:SetColorTexture(0, 0, 0, 0)
     S.Inset(options, listEdge)
 
     local empty = options:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    empty:SetPoint("TOPLEFT", 24, -268)
+    empty:SetPoint("TOPLEFT", 24, -294)
     empty:SetTextColor(unpack(S.colors.dim))
 
     local more = options:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
@@ -665,7 +844,7 @@ local function BuildOptions()
     for i = 1, MAX_ROWS do
         local row = CreateFrame("Frame", nil, options)
         row:SetSize(268, ROW_HEIGHT)
-        row:SetPoint("TOPLEFT", 22, -264 - (i - 1) * ROW_HEIGHT)
+        row:SetPoint("TOPLEFT", 22, -290 - (i - 1) * ROW_HEIGHT)
 
         row.text = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
         row.text:SetPoint("LEFT", 0, 0)
@@ -686,7 +865,8 @@ local function BuildOptions()
     end)
     clearButton:SetPoint("BOTTOMLEFT", 16, 14)
 
-    options.checks = { showCheck, lockCheck, blueCheck, epicCheck, materialsCheck }
+    options.checks = { showCheck, gamepadCheck, lockCheck, blueCheck, epicCheck, materialsCheck }
+    options.macro = macroButton
     options.status = status
     options.empty = empty
     options.more = more
@@ -699,6 +879,7 @@ function RefreshOptions()
     for _, check in ipairs(options.checks) do
         check.Update()
     end
+    options.macro:SetActive(db.mando)
 
     local _, total = FindNext()
     options.status:SetText(string.format(L["%d candidates in your bags"], total))
@@ -885,6 +1066,15 @@ function PrintState()
     Say("  visibility: %s | knows Disenchant: %s",
         db.hidden == nil and "auto" or (db.hidden and "hidden by choice" or "shown by choice"),
         KnowsDisenchant() and yes or no)
+    local index = MacroIndex()
+    Say("  gamepad mode: %s | macro \"%s\": %s%s", db.mando and yes or no, MACRO_NAME,
+        index > 0 and ("#" .. index) or L["none"], macroPending and " (pending)" or "")
+    if index > 0 then
+        local _, _, body = GetMacroInfo(index)
+        for line in string.gmatch(body or "", "[^\n]+") do
+            Say("    |cffffd100" .. line .. "|r")
+        end
+    end
     Say("  type=%s shown=%s enabled=%s",
         tostring(button:GetAttribute("type")),
         button:IsShown() and yes or no,
@@ -944,6 +1134,12 @@ local function HandleSlash(msg)
         RefreshOptions()
         Say(db.materiales and "materials in tooltips: on." or "materials in tooltips: off.")
 
+    elseif cmd == "gamepad" then
+        SetGamepad(not db.mando)
+
+    elseif cmd == "macro" then
+        MakeMacro()
+
     else
         Say("commands:")
         Say("  |cffffd100/dis options|r - open the options window")
@@ -954,6 +1150,8 @@ local function HandleSlash(msg)
         Say("  |cffffd100/dis blues|r / |cffffd100epics|r - which qualities count")
         Say("  |cffffd100/dis tooltip|r - show or hide the disenchanting materials")
         Say("  |cffffd100/dis lock|r / |cffffd100reset|r - fix and reposition the button")
+        Say("  |cffffd100/dis gamepad|r - gamepad mode: a macro that follows the next item")
+        Say("  |cffffd100/dis macro|r - make that macro and put it on your cursor")
         Say("  |cffffd100/dis status|r - diagnosis")
     end
 end
@@ -968,6 +1166,7 @@ loader:RegisterEvent("PLAYER_REGEN_ENABLED")
 loader:RegisterEvent("SPELLS_CHANGED")
 loader:SetScript("OnEvent", function(self, event, name)
     if event == "ADDON_LOADED" then
+        if name == "Blizzard_MacroUI" then HookMacroFrame() end
         if name ~= ADDON then return end
         DisenchantForeverDB = DisenchantForeverDB or {}
         db = DisenchantForeverDB
@@ -985,6 +1184,7 @@ loader:SetScript("OnEvent", function(self, event, name)
         ApplyVisibility()
         Refresh()
         HookTooltips()
+        HookMacroFrame()      -- por si otro addon ya cargo la ventana de macros
 
         -- con margen: nada mas entrar puede que el libro de hechizos aun no este
         if C_Timer and C_Timer.After then C_Timer.After(5, NoticeHidden) else NoticeHidden() end
@@ -1011,7 +1211,7 @@ loader:SetScript("OnEvent", function(self, event, name)
         if not db or not button then return end
         if positionPending then ApplyPosition() end
         ApplyVisibility()
-        if pending then Refresh() end
+        if pending or macroPending then Refresh() end
 
     elseif event == "SPELLS_CHANGED" then
         -- aprender u olvidar Encantamiento, si el jugador no eligio

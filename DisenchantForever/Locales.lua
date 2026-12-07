@@ -86,6 +86,22 @@ ns.L.esES = {
     ["  |cffffd100/dis tooltip|r - show or hide the disenchanting materials"] = "  |cffffd100/dis tooltip|r - muestra u oculta los materiales de desencantar",
     ["  |cffffd100/dis lock|r / |cffffd100reset|r - fix and reposition the button"] = "  |cffffd100/dis lock|r / |cffffd100reset|r - fijar y recolocar el boton",
     ["  |cffffd100/dis status|r - diagnosis"] = "  |cffffd100/dis status|r - diagnostico",
+
+    ["Gamepad mode (macro)"] = "Modo mando (macro)",
+    ["Create macro"] = "Crear macro",
+    ["turn on gamepad mode first: |cffffd100/dis gamepad|r or the options window."] = "activa antes el modo mando: |cffffd100/dis gamepad|r o la ventana de opciones.",
+    ["macros cannot be made in combat."] = "en combate no se pueden crear macros.",
+    ["no free macro slots: delete one in /macro and try again."] = "no quedan huecos para macros: borra una en /macro y prueba otra vez.",
+    ["the game did not let me make the macro: %s"] = "el juego no me dejo crear la macro: %s",
+    ["macro \"%s\" ready and on your cursor: drop it on an action bar. It is also in /macro."] = "macro \"%s\" lista y en tu cursor: sueltala en una barra de acciones. Tambien esta en /macro.",
+    ["  |cffffd100/dis macro|r - make that macro and put it on your cursor"] = "  |cffffd100/dis macro|r - crea esa macro y te la pone en el cursor",
+    ["Keeps the macro \"%s\" aimed at the next item, with the button shown or hidden."] = "Mantiene la macro \"%s\" apuntando al siguiente objeto, con el boton visible u oculto.",
+    ["Put it on an action bar or bind it to a gamepad button."] = "Ponla en una barra de acciones o asignala a un boton del mando.",
+    ["\"Create macro\" makes it and puts it on your cursor."] = "\"Crear macro\" la crea y te la pone en el cursor.",
+    ["The addon rewrites it whenever your bags change."] = "El addon la reescribe cada vez que cambian tus bolsas.",
+    ["gamepad mode on: the macro \"%s\" follows the next item, with the button shown or hidden."] = "modo mando activado: la macro \"%s\" sigue al siguiente objeto, con el boton visible u oculto.",
+    ["gamepad mode off: the macro \"%s\" does nothing until you turn it back on."] = "modo mando desactivado: la macro \"%s\" no hace nada hasta que lo vuelvas a activar.",
+    ["  |cffffd100/dis gamepad|r - gamepad mode: a macro that follows the next item"] = "  |cffffd100/dis gamepad|r - modo mando: una macro que sigue al siguiente objeto",
 }
 
 ns.L.esMX = ns.L.esES
@@ -170,6 +186,22 @@ ns.L.deDE = {
     ["  |cffffd100/dis tooltip|r - show or hide the disenchanting materials"] = "  |cffffd100/dis tooltip|r - Entzauberungsmaterialien anzeigen oder verstecken",
     ["  |cffffd100/dis lock|r / |cffffd100reset|r - fix and reposition the button"] = "  |cffffd100/dis lock|r / |cffffd100reset|r - Schaltflaeche fixieren und zuruecksetzen",
     ["  |cffffd100/dis status|r - diagnosis"] = "  |cffffd100/dis status|r - Diagnose",
+
+    ["Gamepad mode (macro)"] = "Gamepad-Modus (Makro)",
+    ["Create macro"] = "Makro erstellen",
+    ["turn on gamepad mode first: |cffffd100/dis gamepad|r or the options window."] = "schalte zuerst den Gamepad-Modus ein: |cffffd100/dis gamepad|r oder das Optionsfenster.",
+    ["macros cannot be made in combat."] = "im Kampf lassen sich keine Makros erstellen.",
+    ["no free macro slots: delete one in /macro and try again."] = "keine freien Makroplaetze: loesche eines unter /macro und versuch es nochmal.",
+    ["the game did not let me make the macro: %s"] = "das Spiel hat das Makro nicht erstellen lassen: %s",
+    ["macro \"%s\" ready and on your cursor: drop it on an action bar. It is also in /macro."] = "Makro \"%s\" ist fertig und haengt am Mauszeiger: leg es auf eine Aktionsleiste. Es steht auch unter /macro.",
+    ["  |cffffd100/dis macro|r - make that macro and put it on your cursor"] = "  |cffffd100/dis macro|r - dieses Makro erstellen und an den Mauszeiger haengen",
+    ["Keeps the macro \"%s\" aimed at the next item, with the button shown or hidden."] = "Haelt das Makro \"%s\" auf den naechsten Gegenstand gerichtet, ob die Schaltflaeche sichtbar ist oder nicht.",
+    ["Put it on an action bar or bind it to a gamepad button."] = "Leg es auf eine Aktionsleiste oder auf eine Gamepad-Taste.",
+    ["\"Create macro\" makes it and puts it on your cursor."] = "\"Makro erstellen\" legt es an und haengt es an den Mauszeiger.",
+    ["The addon rewrites it whenever your bags change."] = "Das Addon schreibt es bei jeder Aenderung in deinen Taschen neu.",
+    ["gamepad mode on: the macro \"%s\" follows the next item, with the button shown or hidden."] = "Gamepad-Modus an: das Makro \"%s\" folgt dem naechsten Gegenstand, ob die Schaltflaeche sichtbar ist oder nicht.",
+    ["gamepad mode off: the macro \"%s\" does nothing until you turn it back on."] = "Gamepad-Modus aus: das Makro \"%s\" tut nichts, bis du ihn wieder einschaltest.",
+    ["  |cffffd100/dis gamepad|r - gamepad mode: a macro that follows the next item"] = "  |cffffd100/dis gamepad|r - Gamepad-Modus: ein Makro, das dem naechsten Gegenstand folgt",
 }
 
 ns.L.frFR = {
@@ -252,6 +284,22 @@ ns.L.frFR = {
     ["  |cffffd100/dis tooltip|r - show or hide the disenchanting materials"] = "  |cffffd100/dis tooltip|r - affiche ou masque les materiaux de desenchantement",
     ["  |cffffd100/dis lock|r / |cffffd100reset|r - fix and reposition the button"] = "  |cffffd100/dis lock|r / |cffffd100reset|r - verrouiller et replacer le bouton",
     ["  |cffffd100/dis status|r - diagnosis"] = "  |cffffd100/dis status|r - diagnostic",
+
+    ["Gamepad mode (macro)"] = "Mode manette (macro)",
+    ["Create macro"] = "Creer la macro",
+    ["turn on gamepad mode first: |cffffd100/dis gamepad|r or the options window."] = "activez d'abord le mode manette : |cffffd100/dis gamepad|r ou la fenetre d'options.",
+    ["macros cannot be made in combat."] = "impossible de creer des macros en combat.",
+    ["no free macro slots: delete one in /macro and try again."] = "plus de place pour les macros : supprimez-en une dans /macro et reessayez.",
+    ["the game did not let me make the macro: %s"] = "le jeu ne m'a pas laisse creer la macro : %s",
+    ["macro \"%s\" ready and on your cursor: drop it on an action bar. It is also in /macro."] = "macro \"%s\" prete et sur votre curseur : deposez-la dans une barre d'action. Elle est aussi dans /macro.",
+    ["  |cffffd100/dis macro|r - make that macro and put it on your cursor"] = "  |cffffd100/dis macro|r - cree cette macro et la place sur votre curseur",
+    ["Keeps the macro \"%s\" aimed at the next item, with the button shown or hidden."] = "Garde la macro \"%s\" pointee sur l'objet suivant, que le bouton soit affiche ou cache.",
+    ["Put it on an action bar or bind it to a gamepad button."] = "Placez-la dans une barre d'action ou associez-la a un bouton de la manette.",
+    ["\"Create macro\" makes it and puts it on your cursor."] = "\"Creer la macro\" la cree et la place sur votre curseur.",
+    ["The addon rewrites it whenever your bags change."] = "L'addon la reecrit a chaque changement dans vos sacs.",
+    ["gamepad mode on: the macro \"%s\" follows the next item, with the button shown or hidden."] = "mode manette active : la macro \"%s\" suit l'objet suivant, que le bouton soit affiche ou cache.",
+    ["gamepad mode off: the macro \"%s\" does nothing until you turn it back on."] = "mode manette desactive : la macro \"%s\" ne fait rien tant que vous ne le reactivez pas.",
+    ["  |cffffd100/dis gamepad|r - gamepad mode: a macro that follows the next item"] = "  |cffffd100/dis gamepad|r - mode manette : une macro qui suit l'objet suivant",
 }
 
 ns.L.itIT = {
@@ -334,6 +382,22 @@ ns.L.itIT = {
     ["  |cffffd100/dis tooltip|r - show or hide the disenchanting materials"] = "  |cffffd100/dis tooltip|r - mostra o nasconde i materiali di disincanto",
     ["  |cffffd100/dis lock|r / |cffffd100reset|r - fix and reposition the button"] = "  |cffffd100/dis lock|r / |cffffd100reset|r - blocca e riposiziona il pulsante",
     ["  |cffffd100/dis status|r - diagnosis"] = "  |cffffd100/dis status|r - diagnostica",
+
+    ["Gamepad mode (macro)"] = "Modalita gamepad (macro)",
+    ["Create macro"] = "Crea macro",
+    ["turn on gamepad mode first: |cffffd100/dis gamepad|r or the options window."] = "attiva prima la modalita gamepad: |cffffd100/dis gamepad|r o la finestra delle opzioni.",
+    ["macros cannot be made in combat."] = "non si possono creare macro in combattimento.",
+    ["no free macro slots: delete one in /macro and try again."] = "nessuno spazio libero per le macro: eliminane una in /macro e riprova.",
+    ["the game did not let me make the macro: %s"] = "il gioco non mi ha lasciato creare la macro: %s",
+    ["macro \"%s\" ready and on your cursor: drop it on an action bar. It is also in /macro."] = "macro \"%s\" pronta e sul cursore: rilasciala in una barra delle azioni. La trovi anche in /macro.",
+    ["  |cffffd100/dis macro|r - make that macro and put it on your cursor"] = "  |cffffd100/dis macro|r - crea quella macro e te la mette sul cursore",
+    ["Keeps the macro \"%s\" aimed at the next item, with the button shown or hidden."] = "Tiene la macro \"%s\" puntata sul prossimo oggetto, con il pulsante visibile o nascosto.",
+    ["Put it on an action bar or bind it to a gamepad button."] = "Mettila in una barra delle azioni o assegnala a un tasto del gamepad.",
+    ["\"Create macro\" makes it and puts it on your cursor."] = "\"Crea macro\" la crea e te la mette sul cursore.",
+    ["The addon rewrites it whenever your bags change."] = "L'addon la riscrive ogni volta che cambiano le tue borse.",
+    ["gamepad mode on: the macro \"%s\" follows the next item, with the button shown or hidden."] = "modalita gamepad attiva: la macro \"%s\" segue il prossimo oggetto, con il pulsante visibile o nascosto.",
+    ["gamepad mode off: the macro \"%s\" does nothing until you turn it back on."] = "modalita gamepad disattivata: la macro \"%s\" non fa nulla finche non la riattivi.",
+    ["  |cffffd100/dis gamepad|r - gamepad mode: a macro that follows the next item"] = "  |cffffd100/dis gamepad|r - modalita gamepad: una macro che segue il prossimo oggetto",
 }
 
 ns.L.ptBR = {
@@ -416,6 +480,22 @@ ns.L.ptBR = {
     ["  |cffffd100/dis tooltip|r - show or hide the disenchanting materials"] = "  |cffffd100/dis tooltip|r - mostra ou esconde os materiais de desencantamento",
     ["  |cffffd100/dis lock|r / |cffffd100reset|r - fix and reposition the button"] = "  |cffffd100/dis lock|r / |cffffd100reset|r - travar e reposicionar o botao",
     ["  |cffffd100/dis status|r - diagnosis"] = "  |cffffd100/dis status|r - diagnostico",
+
+    ["Gamepad mode (macro)"] = "Modo controle (macro)",
+    ["Create macro"] = "Criar macro",
+    ["turn on gamepad mode first: |cffffd100/dis gamepad|r or the options window."] = "ligue antes o modo controle: |cffffd100/dis gamepad|r ou a janela de opcoes.",
+    ["macros cannot be made in combat."] = "nao da para criar macros em combate.",
+    ["no free macro slots: delete one in /macro and try again."] = "nao ha espaco livre para macros: apague uma em /macro e tente de novo.",
+    ["the game did not let me make the macro: %s"] = "o jogo nao me deixou criar a macro: %s",
+    ["macro \"%s\" ready and on your cursor: drop it on an action bar. It is also in /macro."] = "macro \"%s\" pronta e no seu cursor: solte-a numa barra de acoes. Ela tambem esta em /macro.",
+    ["  |cffffd100/dis macro|r - make that macro and put it on your cursor"] = "  |cffffd100/dis macro|r - cria essa macro e a coloca no seu cursor",
+    ["Keeps the macro \"%s\" aimed at the next item, with the button shown or hidden."] = "Mantem a macro \"%s\" mirando no proximo item, com o botao visivel ou oculto.",
+    ["Put it on an action bar or bind it to a gamepad button."] = "Coloque-a numa barra de acoes ou atribua-a a um botao do controle.",
+    ["\"Create macro\" makes it and puts it on your cursor."] = "\"Criar macro\" cria a macro e a coloca no seu cursor.",
+    ["The addon rewrites it whenever your bags change."] = "O addon a reescreve sempre que suas bolsas mudam.",
+    ["gamepad mode on: the macro \"%s\" follows the next item, with the button shown or hidden."] = "modo controle ligado: a macro \"%s\" segue o proximo item, com o botao visivel ou oculto.",
+    ["gamepad mode off: the macro \"%s\" does nothing until you turn it back on."] = "modo controle desligado: a macro \"%s\" nao faz nada ate voce liga-lo de novo.",
+    ["  |cffffd100/dis gamepad|r - gamepad mode: a macro that follows the next item"] = "  |cffffd100/dis gamepad|r - modo controle: uma macro que segue o proximo item",
 }
 
 ns.L.ruRU = {
@@ -498,6 +578,22 @@ ns.L.ruRU = {
     ["  |cffffd100/dis tooltip|r - show or hide the disenchanting materials"] = "  |cffffd100/dis tooltip|r — показать или скрыть материалы распыления",
     ["  |cffffd100/dis lock|r / |cffffd100reset|r - fix and reposition the button"] = "  |cffffd100/dis lock|r / |cffffd100reset|r — закрепить и вернуть кнопку",
     ["  |cffffd100/dis status|r - diagnosis"] = "  |cffffd100/dis status|r — диагностика",
+
+    ["Gamepad mode (macro)"] = "Режим геймпада (макрос)",
+    ["Create macro"] = "Создать макрос",
+    ["turn on gamepad mode first: |cffffd100/dis gamepad|r or the options window."] = "сначала включите режим геймпада: |cffffd100/dis gamepad|r или окно настроек.",
+    ["macros cannot be made in combat."] = "в бою нельзя создавать макросы.",
+    ["no free macro slots: delete one in /macro and try again."] = "нет свободных ячеек для макросов: удалите один в /macro и попробуйте снова.",
+    ["the game did not let me make the macro: %s"] = "игра не дала создать макрос: %s",
+    ["macro \"%s\" ready and on your cursor: drop it on an action bar. It is also in /macro."] = "макрос «%s» готов и на курсоре: перетащите его на панель команд. Он также есть в /macro.",
+    ["  |cffffd100/dis macro|r - make that macro and put it on your cursor"] = "  |cffffd100/dis macro|r — создать этот макрос и взять его на курсор",
+    ["Keeps the macro \"%s\" aimed at the next item, with the button shown or hidden."] = "Макрос «%s» всегда указывает на следующий предмет, видна кнопка или нет.",
+    ["Put it on an action bar or bind it to a gamepad button."] = "Поместите его на панель команд или назначьте на кнопку геймпада.",
+    ["\"Create macro\" makes it and puts it on your cursor."] = "«Создать макрос» создаст его и возьмёт на курсор.",
+    ["The addon rewrites it whenever your bags change."] = "Аддон переписывает его при каждом изменении в сумках.",
+    ["gamepad mode on: the macro \"%s\" follows the next item, with the button shown or hidden."] = "режим геймпада включён: макрос «%s» следует за следующим предметом, видна кнопка или нет.",
+    ["gamepad mode off: the macro \"%s\" does nothing until you turn it back on."] = "режим геймпада выключен: макрос «%s» ничего не делает, пока вы снова его не включите.",
+    ["  |cffffd100/dis gamepad|r - gamepad mode: a macro that follows the next item"] = "  |cffffd100/dis gamepad|r — режим геймпада: макрос, который следует за следующим предметом",
 }
 
 ns.L.koKR = {
@@ -580,6 +676,22 @@ ns.L.koKR = {
     ["  |cffffd100/dis tooltip|r - show or hide the disenchanting materials"] = "  |cffffd100/dis tooltip|r - 마력 추출 재료 표시 켜기/끄기",
     ["  |cffffd100/dis lock|r / |cffffd100reset|r - fix and reposition the button"] = "  |cffffd100/dis lock|r / |cffffd100reset|r - 버튼 고정 및 위치 초기화",
     ["  |cffffd100/dis status|r - diagnosis"] = "  |cffffd100/dis status|r - 진단",
+
+    ["Gamepad mode (macro)"] = "게임패드 모드 (매크로)",
+    ["Create macro"] = "매크로 만들기",
+    ["turn on gamepad mode first: |cffffd100/dis gamepad|r or the options window."] = "먼저 게임패드 모드를 켜세요: |cffffd100/dis gamepad|r 또는 설정 창.",
+    ["macros cannot be made in combat."] = "전투 중에는 매크로를 만들 수 없습니다.",
+    ["no free macro slots: delete one in /macro and try again."] = "매크로 빈 칸이 없습니다: /macro에서 하나를 지우고 다시 시도하세요.",
+    ["the game did not let me make the macro: %s"] = "게임에서 매크로를 만들 수 없었습니다: %s",
+    ["macro \"%s\" ready and on your cursor: drop it on an action bar. It is also in /macro."] = "매크로 \"%s\" 준비 완료, 커서에 들려 있습니다: 행동 단축바에 놓으세요. /macro에서도 찾을 수 있습니다.",
+    ["  |cffffd100/dis macro|r - make that macro and put it on your cursor"] = "  |cffffd100/dis macro|r - 그 매크로를 만들어 커서에 올립니다",
+    ["Keeps the macro \"%s\" aimed at the next item, with the button shown or hidden."] = "버튼이 보이든 숨겨져 있든 매크로 \"%s\"가 항상 다음 아이템을 가리킵니다.",
+    ["Put it on an action bar or bind it to a gamepad button."] = "행동 단축바에 올리거나 게임패드 버튼에 지정하세요.",
+    ["\"Create macro\" makes it and puts it on your cursor."] = "\"매크로 만들기\"를 누르면 매크로를 만들어 커서에 올려 줍니다.",
+    ["The addon rewrites it whenever your bags change."] = "가방이 바뀔 때마다 애드온이 매크로를 다시 씁니다.",
+    ["gamepad mode on: the macro \"%s\" follows the next item, with the button shown or hidden."] = "게임패드 모드 켜짐: 버튼이 보이든 숨겨져 있든 매크로 \"%s\"가 다음 아이템을 따라갑니다.",
+    ["gamepad mode off: the macro \"%s\" does nothing until you turn it back on."] = "게임패드 모드 꺼짐: 다시 켤 때까지 매크로 \"%s\"는 아무것도 하지 않습니다.",
+    ["  |cffffd100/dis gamepad|r - gamepad mode: a macro that follows the next item"] = "  |cffffd100/dis gamepad|r - 게임패드 모드: 다음 아이템을 따라가는 매크로",
 }
 
 ns.L.zhCN = {
@@ -662,6 +774,22 @@ ns.L.zhCN = {
     ["  |cffffd100/dis tooltip|r - show or hide the disenchanting materials"] = "  |cffffd100/dis tooltip|r - 显示或隐藏分解材料",
     ["  |cffffd100/dis lock|r / |cffffd100reset|r - fix and reposition the button"] = "  |cffffd100/dis lock|r / |cffffd100reset|r - 锁定与重置按钮位置",
     ["  |cffffd100/dis status|r - diagnosis"] = "  |cffffd100/dis status|r - 诊断",
+
+    ["Gamepad mode (macro)"] = "手柄模式（宏）",
+    ["Create macro"] = "创建宏",
+    ["turn on gamepad mode first: |cffffd100/dis gamepad|r or the options window."] = "请先开启手柄模式：|cffffd100/dis gamepad|r 或选项窗口。",
+    ["macros cannot be made in combat."] = "战斗中无法创建宏。",
+    ["no free macro slots: delete one in /macro and try again."] = "没有空余的宏位置：请在 /macro 中删除一个后重试。",
+    ["the game did not let me make the macro: %s"] = "游戏不允许创建这个宏：%s",
+    ["macro \"%s\" ready and on your cursor: drop it on an action bar. It is also in /macro."] = "宏“%s”已就绪并在你的鼠标上：把它放到动作条上。也可以在 /macro 中找到。",
+    ["  |cffffd100/dis macro|r - make that macro and put it on your cursor"] = "  |cffffd100/dis macro|r - 创建该宏并放到你的鼠标上",
+    ["Keeps the macro \"%s\" aimed at the next item, with the button shown or hidden."] = "无论按钮显示还是隐藏，宏“%s”都会指向下一件物品。",
+    ["Put it on an action bar or bind it to a gamepad button."] = "把它放到动作条上，或绑定到手柄按键。",
+    ["\"Create macro\" makes it and puts it on your cursor."] = "“创建宏”会创建它并放到你的鼠标上。",
+    ["The addon rewrites it whenever your bags change."] = "每当背包变化时，插件都会重写这个宏。",
+    ["gamepad mode on: the macro \"%s\" follows the next item, with the button shown or hidden."] = "手柄模式已开启：无论按钮显示还是隐藏，宏“%s”都会跟随下一件物品。",
+    ["gamepad mode off: the macro \"%s\" does nothing until you turn it back on."] = "手柄模式已关闭：在你重新开启之前，宏“%s”不会做任何事。",
+    ["  |cffffd100/dis gamepad|r - gamepad mode: a macro that follows the next item"] = "  |cffffd100/dis gamepad|r - 手柄模式：一个跟随下一件物品的宏",
 }
 
 ns.L.zhTW = {
@@ -744,4 +872,20 @@ ns.L.zhTW = {
     ["  |cffffd100/dis tooltip|r - show or hide the disenchanting materials"] = "  |cffffd100/dis tooltip|r - 顯示或隱藏分解材料",
     ["  |cffffd100/dis lock|r / |cffffd100reset|r - fix and reposition the button"] = "  |cffffd100/dis lock|r / |cffffd100reset|r - 鎖定與重設按鈕位置",
     ["  |cffffd100/dis status|r - diagnosis"] = "  |cffffd100/dis status|r - 診斷",
+
+    ["Gamepad mode (macro)"] = "手把模式（巨集）",
+    ["Create macro"] = "建立巨集",
+    ["turn on gamepad mode first: |cffffd100/dis gamepad|r or the options window."] = "請先開啟手把模式：|cffffd100/dis gamepad|r 或選項視窗。",
+    ["macros cannot be made in combat."] = "戰鬥中無法建立巨集。",
+    ["no free macro slots: delete one in /macro and try again."] = "沒有空的巨集欄位：請在 /macro 中刪除一個後再試。",
+    ["the game did not let me make the macro: %s"] = "遊戲不允許建立這個巨集：%s",
+    ["macro \"%s\" ready and on your cursor: drop it on an action bar. It is also in /macro."] = "巨集「%s」已就緒並在你的游標上：把它放到快捷列上。也可以在 /macro 中找到。",
+    ["  |cffffd100/dis macro|r - make that macro and put it on your cursor"] = "  |cffffd100/dis macro|r - 建立該巨集並放到你的游標上",
+    ["Keeps the macro \"%s\" aimed at the next item, with the button shown or hidden."] = "無論按鈕顯示或隱藏，巨集「%s」都會指向下一件物品。",
+    ["Put it on an action bar or bind it to a gamepad button."] = "把它放到快捷列上，或綁定到手把按鍵。",
+    ["\"Create macro\" makes it and puts it on your cursor."] = "「建立巨集」會建立它並放到你的游標上。",
+    ["The addon rewrites it whenever your bags change."] = "每當背包變動時，插件都會重寫這個巨集。",
+    ["gamepad mode on: the macro \"%s\" follows the next item, with the button shown or hidden."] = "手把模式已開啟：無論按鈕顯示或隱藏，巨集「%s」都會跟隨下一件物品。",
+    ["gamepad mode off: the macro \"%s\" does nothing until you turn it back on."] = "手把模式已關閉：在你重新開啟之前，巨集「%s」不會做任何事。",
+    ["  |cffffd100/dis gamepad|r - gamepad mode: a macro that follows the next item"] = "  |cffffd100/dis gamepad|r - 手把模式：一個跟隨下一件物品的巨集",
 }
