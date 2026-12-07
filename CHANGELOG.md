@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.45
+
+- New **Gamepad mode (macro)** option, for playing on a gamepad or for anyone who would rather press a key than click the button. With it on, the addon keeps a macro called "Dis. Forever" aimed at the next item, rewriting it whenever your bags change. Put the macro on an action bar or bind it to a gamepad button. It works whether the button is shown or hidden. Also with `/dis gamepad`.
+- **Create macro**, next to the option (or `/dis macro`), makes that macro if it is missing and puts it on your cursor, ready to drop on an action bar. Turning the option on makes it too.
+- The macro is a general one, shared by all your characters: on a character without gamepad mode it does nothing, so it never points at a bag slot left over from another character. It waits for the end of combat, and for you to close the macro window, before it changes.
+- Hiding the button now also clears the order it carried. It used to stay aimed at the last bag slot, so anything that pressed the hidden button would have hit whatever had moved into that slot since.
+- `/dis status` says whether gamepad mode is on and shows what the macro holds.
+
 ## 1.44
 
 - The button also offers the few items meant to be disenchanted for a reward of their own, such as the wax effigies for the enchanting quest at the Tower of Azora. It used to skip them. Their tooltip says they give their own items instead of listing the usual materials.

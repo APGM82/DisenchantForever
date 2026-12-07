@@ -53,6 +53,9 @@ your bags.
 - **Only where it makes sense.** On characters without Enchanting the button
   starts hidden, and it turns up by itself the moment one learns it. Hide or
   show it yourself and that choice is remembered for that character.
+- **Gamepad and macros.** One option keeps a macro aimed at the next item,
+  for an action bar or a gamepad button, with the button shown or hidden.
+  See below.
 - **Combat-safe.** The game forbids changing, showing, hiding or moving a secure
   button mid-fight, so whatever you ask for then is applied the moment you
   leave combat.
@@ -61,14 +64,39 @@ your bags.
 
 ## Options window
 
-Everything can be driven from a window: checkboxes for the button, the
-quality filters and the disenchanting materials, a live count of what is left,
+Everything can be driven from a window: checkboxes for the button, gamepad
+mode, the quality filters and the disenchanting materials, a live count of what is left,
 and the ban list with a cross on each row so you can let a single item back in.
 Open it with the small gear on the button, or with `/dis options`.
 
 The window is built from plain frames and textures rather than Blizzard's
 widget templates, so a template that happens not to exist on a given client
 cannot stop the addon from loading.
+
+## Gamepad and macros
+
+The addon can keep a macro aimed at the next item, so you can disenchant from
+an action bar or a gamepad button, with the button shown or hidden.
+
+1. Tick **Gamepad mode (macro)** in the options window, or type
+   `/dis gamepad`. That makes a general macro called *Dis. Forever*.
+2. Press **Create macro** next to it, or type `/dis macro`, to get the macro
+   on your cursor. Drop it on an action bar and bind it to a gamepad button
+   like any other.
+3. Hide the button if you like, with `/dis`. The macro keeps working.
+
+From then on the addon rewrites the macro whenever your bags change, with
+the same `/cast Disenchant` + `/use <bag> <slot>` the button carries. With
+nothing left to disenchant it does nothing. The game does not let addons edit
+macros in combat, so it catches up as soon as combat ends; it also waits for
+you to close the macro window, so it never writes over what you are typing.
+
+The macro is shared by all your characters. On one without gamepad mode it
+does nothing, so it never points at a bag slot left over from another
+character.
+
+It is still one press per item: the game wants a key press or a click for
+every single disenchant, gamepad or not.
 
 ## Commands
 
@@ -89,6 +117,8 @@ screenshot from another player works whatever language you play in.
 | `/dis epics` | Include or exclude epics (off by default) |
 | `/dis tooltip` | Show or hide the disenchanting materials |
 | `/dis lock` / `/dis reset` | Fix the button in place, or put it back |
+| `/dis gamepad` | Gamepad mode: a macro that follows the next item |
+| `/dis macro` | Make that macro if missing and put it on your cursor |
 | `/dis status` | Report what the addon can see, for diagnosis |
 
 ## Languages
