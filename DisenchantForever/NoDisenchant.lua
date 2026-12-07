@@ -1,5 +1,5 @@
 -- Armas y armaduras que el juego no deja desencantar (flag 0x8000 de ItemSparse).
--- Generado por herramientas/actualizar_datos.py con la build 1.60.1.70888: no tocar a mano.
+-- Generado por herramientas/actualizar_datos.py con la build 1.60.1.71309: no tocar a mano.
 
 local _, ns = ...
 
