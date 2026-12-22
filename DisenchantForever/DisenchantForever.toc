@@ -1,6 +1,7 @@
 ## Interface: 16001
 ## Title: |cffa335eeDisenchant Forever|r
 ## Version: 1.45
+## SavedVariables: DisenchantForeverData
 ## SavedVariablesPerCharacter: DisenchantForeverDB
 ## IconTexture: Interface\Icons\INV_Enchant_Disenchant
 
@@ -21,4 +22,5 @@ Style.lua
 NoDisenchant.lua
 OwnLoot.lua
 Materials.lua
+Learn.lua
 DisenchantForever.lua

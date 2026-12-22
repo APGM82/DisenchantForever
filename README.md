@@ -48,6 +48,14 @@ your bags.
   see the materials, just without prices. On WoW Forever, Auctionator itself
   only prices disenchanting for much later expansions, so it shows nothing
   here.
+- **Arcane Salvager.** Click the small icon in the bottom left corner and the
+  tooltips count the Arcane Salvager: the materials, the average value and the advice
+  all change to what you would get next to one. Handy to decide whether an
+  item is worth saving for it. It only touches greens, and it is off until you
+  turn it on.
+- **Learns as you go.** Every disenchant you make is counted, and the numbers
+  in the tooltips slowly lean towards what you really get. See
+  [below](#learning-from-your-disenchants).
 - **Movable and lockable.** Right-click drag to move, so the left click stays
   free for the thing you actually came for.
 - **Only where it makes sense.** On characters without Enchanting the button
@@ -65,7 +73,7 @@ your bags.
 ## Options window
 
 Everything can be driven from a window: checkboxes for the button, gamepad
-mode, the quality filters and the disenchanting materials, a live count of what is left,
+mode, the quality filters, the disenchanting materials and the Arcane Salvager, a live count of what is left,
 and the ban list with a cross on each row so you can let a single item back in.
 Open it with the small gear on the button, or with `/dis options`.
 
@@ -116,6 +124,9 @@ screenshot from another player works whatever language you play in.
 | `/dis blues` | Include or exclude blue items |
 | `/dis epics` | Include or exclude epics (off by default) |
 | `/dis tooltip` | Show or hide the disenchanting materials |
+| `/dis salvager` | Count the Arcane Salvager, or stop counting it |
+| `/dis export` | Copy what the addon has learned |
+| `/dis forget` | Delete what the addon has learned |
 | `/dis lock` / `/dis reset` | Fix the button in place, or put it back |
 | `/dis gamepad` | Gamepad mode: a macro that follows the next item |
 | `/dis macro` | Make that macro if missing and put it on your cursor |
@@ -161,15 +172,44 @@ materials, chances and amounts come from
 were checked against [cmangos](https://github.com/cmangos/classic-db). The two
 disagree in only two small places, which are noted in the code.
 
-Forever added one bracket that Classic never had: blue items of item level 5
-to 15. Nobody has published what they give yet, so the tooltip marks that
-line as unconfirmed and does not price it.
+They were also checked against the disenchants recorded on Wowhead for WoW
+Forever, and where Forever does something else the addon follows Forever:
+green weapons of item level 21 to 30 give Greater Magic Essence and never
+Astral, and low blue weapons give essence and dust instead of a shard.
+
+Some things are still not clear enough to put a price on: blue armour below
+item level 21, blue weapons below 16, epics from 56 up, and a few dozen odd
+blues that behave like greens. The tooltip marks those as unconfirmed and
+gives no advice on them.
+
+The Arcane Salvager is an estimate, since the game never says how much it
+adds. Going by what players have recorded, each stack of dust or essence from
+a green can come one bigger, which is half a unit more on average. Shards
+stay the same.
 
 Items the client marks as impossible to disenchant (PvP rank rewards and
 enchanter-made wands, for example) show nothing, and the button skips them.
 The game does not expose that mark to addons, so the list ships with the addon
 and is regenerated from the client data after each patch with
 `herramientas/actualizar_datos.py`.
+
+## Learning from your disenchants
+
+The addon counts what each disenchant gives, for all your characters
+together. It keeps the kind of item (weapon or armour), its quality and its
+level range, and whether you were near an Arcane Salvager. It does not keep
+which item it was.
+
+Where the built-in numbers are well known, yours only nudge them, so a lucky
+evening will not fool the tooltip. If your results clearly cannot come from
+those numbers, the addon drops them and goes by yours. Where nothing is
+confirmed yet, you get a value after 30 disenchants and advice after 100.
+
+When it cannot tell for sure what gave what (two items gone at once, a fight,
+the salvager buff running out halfway) it leaves that one out.
+
+Nothing is sent anywhere: it all stays on your computer. `/dis export` shows
+the counts if you are curious.
 
 ## Installation
 

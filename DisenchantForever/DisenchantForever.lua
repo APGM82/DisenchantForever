@@ -13,11 +13,14 @@ local QUALITY_UNCOMMON, QUALITY_RARE, QUALITY_EPIC = 2, 3, 4
 -- OwnLoot.lua es nuevo: con un /reload sin reiniciar el juego aun no esta cargado
 local OWN_LOOT = ns.ownLoot or {}
 local CLASS_WEAPON, CLASS_ARMOR = 2, 4
+-- lo mismo con Learn.lua
+local Learn = ns.learn
 
 local DEFAULTS = {
     epicos     = false,     -- epicos fuera por defecto
     raros      = true,
     materiales = true,      -- lo que da al desencantar, en las ventanitas de objetos y del boton
+    salvager   = false,     -- contar el Arcane Salvager en lo que da y lo que vale
     mando      = false,     -- modo mando: oculto sigue apuntando, para pulsarlo con una macro
     locked     = false,
     point      = "CENTER",
@@ -29,7 +32,7 @@ local DEFAULTS = {
 }
 
 local db
-local button, banButton, optionsButton, icon, countText, nameText
+local button, banButton, optionsButton, salvagerButton, icon, countText, nameText
 local options
 local spellName
 local current           -- enlace del objeto al que apunta el boton
@@ -200,6 +203,8 @@ end
 -- ------------------------------------------------------------- materiales
 
 local M = ns.materials
+local SALVAGER_ITEM, SALVAGER_ICON = 279985, 986482
+local SALVAGER_BUFF = 1283701
 local CALLER = "Disenchant Forever"     -- Auctionator pide el nombre de quien pregunta
 
 local DetailedLevel = (C_Item and C_Item.GetDetailedItemLevelInfo) or _G.GetDetailedItemLevelInfo
@@ -214,6 +219,10 @@ end
 
 local function MaterialName(itemID)
     return (NameByID and NameByID(itemID)) or M.names[itemID]
+end
+
+local function SalvagerName()
+    return (NameByID and NameByID(SALVAGER_ITEM)) or "Arcane Salvager"
 end
 
 -- los precios de subasta salen de Auctionator; sin el, solo los materiales
@@ -249,7 +258,28 @@ local function DisenchantOf(item)
     -- lo que no se vende en la tienda casi nunca se deja desencantar
     if not quality or not sellPrice or sellPrice <= 0 then return nil end
     if DetailedLevel then level = DetailedLevel(item) or level end
-    return M.Find(classID, quality, level), sellPrice
+    local row, key = M.Find(classID, quality, level, itemID, db.salvager)
+    if row and Learn then row = Learn.Row(row, key) end
+    return row, sellPrice
+end
+
+-- 75, 0.5, 99.5
+local function Percent(chance)
+    if chance < 1 or chance > 99 then return string.format("%.1f%%", chance):gsub("%.0%%", "%%") .. "" end
+    return string.format("%.0f%%", chance)
+end
+
+-- de donde salen los numeros, si hay desencantados propios
+local function OwnLine(row)
+    if not row.own then return nil end
+    if row.unconfirmed then
+        return string.format(L["Your own disenchants so far: %d of %d"], row.own, Learn.ENOUGH)
+    end
+    if row.blend then
+        return row.own >= Learn.ENOUGH and string.format(L["Counts %d disenchants of your own"], row.own)
+    end
+    return string.format(L[row.few and "From %d disenchants of your own, too few for advice"
+        or "From %d disenchants of your own"], row.own)
 end
 
 -- lo que sale y si compensa; false si el objeto no se desencanta
@@ -279,15 +309,18 @@ local function AddDisenchantLines(tooltip, item)
         value = "?"
     end
 
+    local title = spellName or L["Disenchant"]
+    if row.salvager then title = title .. " (" .. SalvagerName() .. ")" end
+
     tooltip:AddLine(" ")
-    tooltip:AddDoubleLine(spellName or L["Disenchant"], value,
+    tooltip:AddDoubleLine(title, value,
         gold[1], gold[2], gold[3], text[1], text[2], text[3])
 
     for i = 3, #row do
         local chance, low, high, itemID = unpack(row[i])
         local icon = IconByID and IconByID(itemID)
         local left = string.format("  %s  %s  %s%s",
-            row.unconfirmed and "?" or (chance .. "%"),
+            row.unconfirmed and "?" or Percent(chance),
             low == high and low or (low .. "-" .. high),
             icon and ("|T" .. icon .. ":0|t ") or "",
             MaterialName(itemID) or "?")
@@ -303,8 +336,11 @@ local function AddDisenchantLines(tooltip, item)
         tooltip:AddDoubleLine(left, right, text[1], text[2], text[3], text[1], text[2], text[3])
     end
 
+    local own = OwnLine(row)
+    if own then tooltip:AddLine("  " .. own, 0.6, 0.6, 0.6) end
+
     -- con precios a medias solo se puede decir si ya gana desencantar
-    if total > 0 then
+    if total > 0 and not row.few then
         local best, where = sellPrice, "Better to sell to a vendor"
         local auction = AuctionPrice(item)
         if auction and auction > best then
@@ -351,6 +387,181 @@ local function HookTooltips()
             tooltip:HookScript("OnTooltipSetItem", function(self) OnItemTooltip(self) end)
         end
     end
+end
+
+-- ------------------------------------------------- apuntar lo que se desencanta
+
+local recorder, recordError
+local LOOT_EVENTS = { LOOT_READY = true, LOOT_OPENED = true }
+
+-- armas y armaduras de las bolsas, por enlace
+local function GearInBags()
+    local gear = {}
+    for bag = 0, 4 do
+        for slot = 1, (NumSlots(bag) or 0) do
+            local link, quality = SlotContents(bag, slot)
+            if link and quality and quality >= QUALITY_UNCOMMON then
+                local classID = ClassOf(link)
+                if classID == CLASS_WEAPON or classID == CLASS_ARMOR then gear[link] = (gear[link] or 0) + 1 end
+            end
+        end
+    end
+    return gear
+end
+
+-- nil si no se puede saber
+local function NearSalvager()
+    local get = C_UnitAuras and C_UnitAuras.GetPlayerAuraBySpellID
+    if not get or InCombat() then return nil end
+    local ok, aura = pcall(get, SALVAGER_BUFF)
+    if not ok then return nil end
+    return aura ~= nil
+end
+
+-- el unico material del botin y cuantos; el tercer valor es false si aun no ha llegado
+local function LootMaterial()
+    local slots = GetNumLootItems()
+    if slots == 0 then return nil, nil, false end
+    local material, total = nil, 0
+    for slot = 1, slots do
+        local link = GetLootSlotLink(slot)
+        local _, _, count = GetLootSlotInfo(slot)
+        if not link or not count or count < 1 then return nil, nil, false end
+        local itemID = ItemIDOf(link)
+        if not M.names[itemID] or (material and material ~= itemID) then return nil, nil, true end
+        material, total = itemID, total + count
+    end
+    return material, total, true
+end
+
+local function SaveResult(link, material, count, salvager)
+    local itemID = ItemIDOf(link)
+    if OWN_LOOT[itemID] then return end
+    local _, _, quality, level, _, _, _, _, _, _, _, classID = GetInfo(link)
+    if not quality or not level then return end
+    if DetailedLevel then level = DetailedLevel(link) or level end
+    local row, key = M.Find(classID, quality, level, itemID)
+    if not row or not key then return end
+    -- un azul que no da su fragmento es de los raros: no dice nada de los demas
+    if quality == QUALITY_RARE and row[1] > 20 then
+        local expected = false
+        for i = 3, #row do expected = expected or row[i][4] == material end
+        if not expected then return end
+    end
+    Learn.Add(key .. (salvager and "+" or ""), material, count)
+end
+
+local function StartRecorder()
+    if not Learn or not NumSlots or not GetInfo then return end
+    DisenchantForeverData = Learn.Init(DisenchantForeverData)
+    recorder = Learn.Recorder({ Bags = GearInBags, Salvager = NearSalvager, Loot = LootMaterial, Save = SaveResult })
+
+    local watcher = CreateFrame("Frame")
+    for _, event in ipairs({ "UNIT_SPELLCAST_START", "UNIT_SPELLCAST_SUCCEEDED",
+        "UNIT_SPELLCAST_FAILED", "UNIT_SPELLCAST_INTERRUPTED" }) do
+        watcher:RegisterUnitEvent(event, "player")
+    end
+    watcher:RegisterEvent("LOOT_READY")
+    watcher:RegisterEvent("LOOT_OPENED")
+    watcher:RegisterEvent("BAG_UPDATE_DELAYED")
+    -- un fallo aqui no puede molestar al desencantar
+    watcher:SetScript("OnEvent", function(_, event, _, guid, spellID)
+        local ok, err = pcall(function()
+            if LOOT_EVENTS[event] then return recorder.Loot(GetTime()) end
+            if event == "BAG_UPDATE_DELAYED" then return recorder.Bags(GetTime()) end
+            -- en combate pueden llegar valores secretos
+            if issecretvalue and (issecretvalue(spellID) or issecretvalue(guid)) then return end
+            if spellID ~= DISENCHANT_SPELL then return end
+            if event == "UNIT_SPELLCAST_START" then recorder.Start(guid, GetTime())
+            elseif event == "UNIT_SPELLCAST_SUCCEEDED" then recorder.Success(guid, GetTime())
+            else recorder.Stop(guid) end
+        end)
+        if not ok then recordError = err end
+    end)
+end
+
+local function Forget(confirmed)
+    if not recorder then return end
+    local all = Learn.Count()
+    if all == 0 then
+        Say("nothing learned yet.")
+    elseif confirmed then
+        Learn.Forget()
+        Say("forgotten: %d disenchants.", all)
+    else
+        Say("this deletes what the addon learned from %d disenchants. Type |cffffd100/dis forget yes|r to do it.", all)
+    end
+end
+
+-- ventana con el texto para copiar
+local exportWindow
+
+local function ShowExport()
+    if not recorder then return end
+    if Learn.Count() == 0 then
+        Say("nothing learned yet.")
+        return
+    end
+    if not exportWindow then
+        local window = CreateFrame("Frame", "DisenchantForeverExportar", UIParent)
+        window:SetSize(420, 260)
+        window:SetPoint("CENTER")
+        window:SetFrameStrata("DIALOG")
+        window:SetClampedToScreen(true)
+        window:EnableMouse(true)
+        S.Window(window, "Disenchant Forever", -36)
+
+        local close = CreateFrame("Button", nil, window)
+        close:SetSize(22, 22)
+        close:SetPoint("TOPRIGHT", -8, -8)
+        local mark = close:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        mark:SetPoint("CENTER")
+        mark:SetText("x")
+        close:SetScript("OnClick", function() window:Hide() end)
+        S.Button(close)
+
+        local hint = window:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        hint:SetPoint("TOPLEFT", 16, -44)
+        hint:SetWidth(388)
+        hint:SetJustifyH("LEFT")
+        hint:SetTextColor(unpack(S.colors.text))
+        hint:SetText(L["Press Ctrl+C to copy it. It holds only counts: no names, characters or realms."])
+
+        local scroll = CreateFrame("ScrollFrame", nil, window)
+        scroll:SetPoint("TOPLEFT", 18, -88)
+        scroll:SetPoint("BOTTOMRIGHT", -18, 18)
+        S.Inset(window, scroll)
+        local box = CreateFrame("EditBox", nil, scroll)
+        box:SetMultiLine(true)
+        box:SetAutoFocus(false)
+        box:SetFontObject("ChatFontSmall")
+        box:SetWidth(380)
+        box:SetTextInsets(4, 4, 4, 4)
+        scroll:SetScrollChild(box)
+        scroll:EnableMouseWheel(true)
+        scroll:SetScript("OnMouseWheel", function(self, delta)
+            local top = self:GetVerticalScrollRange()
+            self:SetVerticalScroll(math.min(math.max(self:GetVerticalScroll() - delta * 30, 0), top))
+        end)
+        box:SetScript("OnEscapePressed", function() window:Hide() end)
+        -- es para copiar: si se escribe encima vuelve como estaba
+        box:SetScript("OnTextChanged", function(self, typed)
+            if typed then
+                self:SetText(window.text)
+                self:HighlightText()
+            end
+        end)
+        window.box = box
+        exportWindow = window
+    end
+
+    local version = Ask(C_AddOns and C_AddOns.GetAddOnMetadata, ADDON, "Version")
+    local _, build = GetBuildInfo()
+    exportWindow.text = Learn.Export(version, build)
+    exportWindow:Show()
+    exportWindow.box:SetText(exportWindow.text)
+    exportWindow.box:SetFocus()
+    exportWindow.box:HighlightText()
 end
 
 -- ------------------------------------------------------------------ boton
@@ -716,9 +927,28 @@ local function GamepadTooltip(tooltip)
     tooltip:AddLine(L["The addon rewrites it whenever your bags change."], 0.6, 0.6, 0.6, true)
 end
 
+local function SalvagerTooltip(tooltip)
+    tooltip:AddLine(SalvagerName())
+    tooltip:AddLine(L["Shows what items give, and are worth, when disenchanted near one. Only greens change."], 1, 1, 1, true)
+    tooltip:AddLine(L["It is an estimate: the game does not say how much it adds."], 0.6, 0.6, 0.6, true)
+end
+
+-- en color si cuenta, gris si no
+local function UpdateSalvager()
+    if not salvagerButton then return end
+    salvagerButton.icon:SetDesaturated(not db.salvager)
+    salvagerButton.icon:SetAlpha(db.salvager and 1 or 0.5)
+end
+
+local function SetSalvager(on)
+    db.salvager = on
+    UpdateSalvager()
+    RefreshOptions()
+end
+
 local function BuildOptions()
     options = CreateFrame("Frame", "DisenchantForeverOpciones", UIParent)
-    options:SetSize(330, 456)
+    options:SetSize(330, 482)
     options:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
     options:SetFrameStrata("DIALOG")
     options:SetClampedToScreen(true)
@@ -770,32 +1000,36 @@ local function BuildOptions()
         function(value) db.materiales = value end)
     materialsCheck:SetPoint("TOPLEFT", 16, -182)
 
+    local salvagerCheck = MakeCheck(options, "Count the Arcane Salvager",
+        function() return db.salvager end, SetSalvager, SalvagerTooltip)
+    salvagerCheck:SetPoint("TOPLEFT", 16, -208)
+
     local resetButton = MakeButton(options, 120, "Reset position", ResetPosition)
-    resetButton:SetPoint("TOPLEFT", 16, -210)
+    resetButton:SetPoint("TOPLEFT", 16, -236)
 
     local diagButton = MakeButton(options, 150, "Diagnosis to chat", function()
         PrintState()
     end)
-    diagButton:SetPoint("TOPLEFT", 146, -210)
+    diagButton:SetPoint("TOPLEFT", 146, -236)
 
     -- estado
     local status = options:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    status:SetPoint("TOPLEFT", 16, -242)
+    status:SetPoint("TOPLEFT", 16, -268)
     status:SetTextColor(unpack(S.colors.dim))
 
     -- lista de vetados
     local listTitle = S.Header(options:CreateFontString(nil, "OVERLAY", "GameFontNormal"), 16)
-    listTitle:SetPoint("TOPLEFT", 16, -264)
+    listTitle:SetPoint("TOPLEFT", 16, -290)
     listTitle:SetText(L["Banned items"])
 
     local listEdge = options:CreateTexture(nil, "BACKGROUND")
-    listEdge:SetPoint("TOPLEFT", 14, -284)
+    listEdge:SetPoint("TOPLEFT", 14, -310)
     listEdge:SetPoint("BOTTOMRIGHT", -14, 44)
     listEdge:SetColorTexture(0, 0, 0, 0)
     S.Inset(options, listEdge)
 
     local empty = options:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    empty:SetPoint("TOPLEFT", 24, -294)
+    empty:SetPoint("TOPLEFT", 24, -320)
     empty:SetTextColor(unpack(S.colors.dim))
 
     local more = options:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
@@ -844,7 +1078,7 @@ local function BuildOptions()
     for i = 1, MAX_ROWS do
         local row = CreateFrame("Frame", nil, options)
         row:SetSize(268, ROW_HEIGHT)
-        row:SetPoint("TOPLEFT", 22, -290 - (i - 1) * ROW_HEIGHT)
+        row:SetPoint("TOPLEFT", 22, -316 - (i - 1) * ROW_HEIGHT)
 
         row.text = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
         row.text:SetPoint("LEFT", 0, 0)
@@ -865,7 +1099,7 @@ local function BuildOptions()
     end)
     clearButton:SetPoint("BOTTOMLEFT", 16, 14)
 
-    options.checks = { showCheck, gamepadCheck, lockCheck, blueCheck, epicCheck, materialsCheck }
+    options.checks = { showCheck, gamepadCheck, lockCheck, blueCheck, epicCheck, materialsCheck, salvagerCheck }
     options.macro = macroButton
     options.status = status
     options.empty = empty
@@ -1024,6 +1258,34 @@ local function Build()
     end)
     optionsButton:SetScript("OnLeave", function() GameTooltip:Hide() end)
     S.Corner(optionsButton)
+
+    -- abajo a la izquierda, sin bajar tanto que pise el nombre
+    salvagerButton = CreateFrame("Button", nil, button)
+    salvagerButton:SetSize(18, 18)
+    salvagerButton:SetPoint("BOTTOMLEFT", button, "BOTTOMLEFT", -6, -2)
+    salvagerButton:SetFrameLevel(button:GetFrameLevel() + 2)
+
+    salvagerButton.icon = salvagerButton:CreateTexture(nil, "ARTWORK")
+    salvagerButton.icon:SetPoint("TOPLEFT", 1, -1)
+    salvagerButton.icon:SetPoint("BOTTOMRIGHT", -1, 1)
+    salvagerButton.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+    salvagerButton.icon:SetTexture(SALVAGER_ICON)
+
+    local function ShowSalvagerTooltip(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        SalvagerTooltip(GameTooltip)
+        GameTooltip:AddLine(L[db.salvager and "On. Click to turn it off." or "Off. Click to turn it on."], 1, 0.82, 0)
+        GameTooltip:Show()
+    end
+    salvagerButton:SetScript("OnClick", function(self)
+        SetSalvager(not db.salvager)
+        ShowSalvagerTooltip(self)
+    end)
+    salvagerButton:SetScript("OnEnter", ShowSalvagerTooltip)
+    salvagerButton:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    S.Corner(salvagerButton)
+    button.salvager = salvagerButton
+    UpdateSalvager()
 end
 
 -- --------------------------------------------------------------- comandos
@@ -1041,10 +1303,20 @@ function PrintState()
     Say("  functions: bags=%s item=%s",
         (NumSlots and ContainerInfo) and yes or noLoud,
         (GetInfoInstant or GetInfo) and yes or noLoud)
-    Say("  materials in tooltips: %s | auction prices: %s",
-        db.materiales and yes or no, AuctionAPI() and "Auctionator" or L["none"])
+    Say("  materials in tooltips: %s | salvager: %s | auction prices: %s",
+        db.materiales and yes or no, db.salvager and yes or no, AuctionAPI() and "Auctionator" or L["none"])
     if tooltipError then
         Say("  |cffff5555last tooltip error:|r %s", tostring(tooltipError))
+    end
+    if recorder then
+        local all, near = Learn.Count()
+        Say("  learned from %d disenchants (%d near a salvager) | left out: %d%s", all, near, recorder.dropped,
+            recorder.why and (" (last: " .. recorder.why .. ")") or "")
+    else
+        Say("  not learning: restart the game")
+    end
+    if recordError then
+        Say("  |cffff5555last recording error:|r %s", tostring(recordError))
     end
 
     -- lo util cuando el clic no hace nada
@@ -1134,6 +1406,16 @@ local function HandleSlash(msg)
         RefreshOptions()
         Say(db.materiales and "materials in tooltips: on." or "materials in tooltips: off.")
 
+    elseif cmd == "salvager" then
+        SetSalvager(not db.salvager)
+        Say(db.salvager and "Arcane Salvager: on." or "Arcane Salvager: off.")
+
+    elseif cmd == "export" then
+        ShowExport()
+
+    elseif cmd == "forget" or cmd == "forget yes" then
+        Forget(cmd == "forget yes")
+
     elseif cmd == "gamepad" then
         SetGamepad(not db.mando)
 
@@ -1149,9 +1431,12 @@ local function HandleSlash(msg)
         Say("  |cffffd100/dis clear|r - empty the banned list")
         Say("  |cffffd100/dis blues|r / |cffffd100epics|r - which qualities count")
         Say("  |cffffd100/dis tooltip|r - show or hide the disenchanting materials")
+        Say("  |cffffd100/dis salvager|r - count the Arcane Salvager in materials and values")
         Say("  |cffffd100/dis lock|r / |cffffd100reset|r - fix and reposition the button")
         Say("  |cffffd100/dis gamepad|r - gamepad mode: a macro that follows the next item")
         Say("  |cffffd100/dis macro|r - make that macro and put it on your cursor")
+        Say("  |cffffd100/dis export|r - copy what the addon has learned")
+        Say("  |cffffd100/dis forget|r - delete what the addon has learned")
         Say("  |cffffd100/dis status|r - diagnosis")
     end
 end
@@ -1178,6 +1463,7 @@ loader:SetScript("OnEvent", function(self, event, name)
 
     elseif event == "PLAYER_LOGIN" then
         spellName = SpellName(DISENCHANT_SPELL)
+        StartRecorder()
         Build()
         BuildOptions()
         ApplyPosition()
@@ -1192,6 +1478,7 @@ loader:SetScript("OnEvent", function(self, event, name)
         -- que los nombres traducidos de los materiales esten listos al pasar el raton
         if C_Item and C_Item.RequestLoadItemDataByID then
             for itemID in pairs(M.names) do C_Item.RequestLoadItemDataByID(itemID) end
+            C_Item.RequestLoadItemDataByID(SALVAGER_ITEM)
         end
 
         SLASH_DISENCHANTFOREVER1 = "/dis"

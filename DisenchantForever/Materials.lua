@@ -4,6 +4,7 @@
 -- calidad y nivel de objeto. Lo que sale de cada tramo lo decide el servidor y no viene en el cliente,
 -- asi que porcentajes y cantidades son los de vmangos (disenchant_loot_template, base del 28/09/2026),
 -- que reproduce Classic 1.12. cmangos (classic-db z2815) da lo mismo salvo donde se dice.
+-- Contrastado el 22/12/2026 con los desencantados de Forever que cuenta wowhead; lo que cambia lleva "forever:".
 
 local _, ns = ...
 
@@ -67,8 +68,9 @@ local ARMOR_UNCOMMON = {
 local WEAPON_UNCOMMON = {
     { 5, 15,  { 80, 1, 2, LESSER_MAGIC },    { 20, 1, 2, STRANGE_DUST } },
     { 16, 20, { 75, 1, 2, GREATER_MAGIC },   { 20, 2, 3, STRANGE_DUST },  { 5, 1, 1, SMALL_GLIMMERING } },
-    { 21, 25, { 75, 1, 2, LESSER_ASTRAL },   { 15, 4, 6, STRANGE_DUST },  { 10, 1, 1, SMALL_GLIMMERING } },
-    { 26, 30, { 75, 1, 2, GREATER_ASTRAL },  { 20, 1, 2, SOUL_DUST },     { 5, 1, 1, LARGE_GLIMMERING } },
+    -- forever: de 21 a 30 tambien la superior de magia, astral no sale nunca
+    { 21, 25, { 75, 1, 2, GREATER_MAGIC },   { 15, 4, 6, STRANGE_DUST },  { 10, 1, 1, SMALL_GLIMMERING } },
+    { 26, 30, { 75, 1, 2, GREATER_MAGIC },   { 20, 1, 2, SOUL_DUST },     { 5, 1, 1, LARGE_GLIMMERING } },
     { 31, 35, { 75, 1, 2, LESSER_MYSTIC },   { 20, 2, 5, SOUL_DUST },     { 5, 1, 1, SMALL_GLOWING } },
     { 36, 40, { 75, 1, 2, GREATER_MYSTIC },  { 20, 1, 2, VISION_DUST },   { 5, 1, 1, LARGE_GLOWING } },
     { 41, 45, { 75, 1, 2, LESSER_NETHER },   { 20, 2, 5, VISION_DUST },   { 5, 1, 1, SMALL_RADIANT } },
@@ -79,11 +81,19 @@ local WEAPON_UNCOMMON = {
     { 61, 99, { 75, 2, 3, GREATER_ETERNAL }, { 22, 2, 5, ILLUSION_DUST }, { 3, 1, 1, LARGE_BRILLIANT } },
 }
 
--- los azules son iguales en armas y armaduras
-local RARE = {
-    -- tramo nuevo de Forever, sin datos de ningun servidor: lo de 16-20, sin confirmar
-    { 5, 15,  { 100, 1, 1, SMALL_GLIMMERING }, unconfirmed = true },
-    { 16, 20, { 100, 1, 1, SMALL_GLIMMERING } },
+-- los azules son iguales en armas y armaduras desde el 21
+local RARE_ARMOR = {
+    -- forever: 967 desencantados, pero de solo dos objetos
+    { 5, 15,  { 77, 2, 3, STRANGE_DUST }, { 23, 2, 3, LESSER_MAGIC }, unconfirmed = true },
+    { 16, 20, { 75, 2, 3, STRANGE_DUST }, { 20, 1, 2, GREATER_MAGIC }, { 5, 1, 1, SMALL_GLIMMERING }, unconfirmed = true },
+}
+local RARE_WEAPON = {
+    -- sin datos: lo de las armaduras del reves
+    { 5, 15,  { 77, 2, 3, LESSER_MAGIC }, { 23, 2, 3, STRANGE_DUST }, unconfirmed = true },
+    -- forever
+    { 16, 20, { 75, 2, 3, GREATER_MAGIC }, { 20, 2, 3, STRANGE_DUST }, { 5, 1, 1, SMALL_GLIMMERING } },
+}
+for _, row in ipairs({
     { 21, 25, { 100, 1, 1, SMALL_GLIMMERING } },
     { 26, 30, { 100, 1, 1, LARGE_GLIMMERING } },
     { 31, 35, { 100, 1, 1, SMALL_GLOWING } },
@@ -91,33 +101,77 @@ local RARE = {
     { 41, 45, { 100, 1, 1, SMALL_RADIANT } },
     { 46, 50, { 100, 1, 1, LARGE_RADIANT } },
     { 51, 55, { 100, 1, 1, SMALL_BRILLIANT } },
-    -- vmangos: los de nivel 60 ya llevan el 1% de cristal de abajo
-    { 56, 60, { 100, 1, 1, LARGE_BRILLIANT } },
-    -- cmangos: nada de cristal hasta el nivel 66, y entonces un 0.5%
-    { 61, 99, { 99, 1, 1, LARGE_BRILLIANT }, { 1, 1, 1, NEXUS } },
-}
+    -- forever: cristal un 0.5% desde el 56
+    { 56, 60, { 99.5, 1, 1, LARGE_BRILLIANT }, { 0.5, 1, 1, NEXUS } },
+    { 61, 99, { 99.5, 1, 1, LARGE_BRILLIANT }, { 0.5, 1, 1, NEXUS } },
+}) do
+    table.insert(RARE_ARMOR, row)
+    table.insert(RARE_WEAPON, row)
+end
 
 local EPIC = {
     { 40, 45, { 100, 2, 4, SMALL_RADIANT } },
     { 46, 50, { 100, 2, 4, LARGE_RADIANT } },
     { 51, 55, { 100, 2, 4, SMALL_BRILLIANT } },
-    { 56, 60, { 100, 1, 1, NEXUS } },
-    { 61, 99, { 100, 1, 2, NEXUS } },
+    -- forever: el cristal no es seguro, entre el 70 y el 90% segun el objeto
+    { 56, 60, { 80, 1, 1, NEXUS }, { 20, 2, 4, LARGE_BRILLIANT }, unconfirmed = true },
+    { 61, 99, { 80, 1, 2, NEXUS }, { 20, 2, 4, LARGE_BRILLIANT }, unconfirmed = true },
+}
+
+-- forever: azules que dan lo de un verde, con el nivel del verde al que se parecen
+local LIKE_GREEN = {
+    [1934] = 20, [1936] = 18, [5444] = 20, [6632] = 20, [6898] = 25, [3562] = 29,
+    [6686] = 34, [6688] = 34, [9450] = 34, [10333] = 36, [10329] = 37, [10331] = 38, [9398] = 40,
+    [7747] = 41, [7749] = 41, [17508] = 41, [6832] = 42, [10772] = 42, [11265] = 42, [1604] = 45,
+    [9419] = 47, [17751] = 51, [10803] = 54, [10804] = 54, [10805] = 54, [12018] = 54, [12041] = 54,
+    [11902] = 56, [18345] = 60, [18346] = 60,
+    [18347] = 61, [18350] = 61, [18351] = 61, [18352] = 61, [18353] = 61,
 }
 
 local CLASS_WEAPON, CLASS_ARMOR = 2, 4
 local TABLES = {
-    [CLASS_ARMOR]  = { [2] = ARMOR_UNCOMMON, [3] = RARE, [4] = EPIC },
-    [CLASS_WEAPON] = { [2] = WEAPON_UNCOMMON, [3] = RARE, [4] = EPIC },
+    [CLASS_ARMOR]  = { [2] = ARMOR_UNCOMMON, [3] = RARE_ARMOR, [4] = EPIC },
+    [CLASS_WEAPON] = { [2] = WEAPON_UNCOMMON, [3] = RARE_WEAPON, [4] = EPIC },
 }
 
--- el tramo de un objeto, o nil si no se desencanta
-function M.Find(classID, quality, level)
+local function Copy(row)
+    local copy = { unconfirmed = row.unconfirmed }
+    for i, value in ipairs(row) do copy[i] = value end
+    return copy
+end
+
+-- con el Arcane Salvager cada monton puede traer uno mas, todas las cantidades por igual.
+-- Los fragmentos salen siempre de uno en uno y no cambian.
+local function Salvaged(row)
+    local copy = Copy(row)
+    copy.salvager = true
+    for i = 3, #row do
+        local chance, low, high, itemID = unpack(row[i])
+        if high > low then copy[i] = { chance, low, high + 1, itemID } end
+    end
+    return copy
+end
+
+-- el tramo de un objeto y su clave en Learn.lua, o nil si no se desencanta
+function M.Find(classID, quality, level, itemID, salvager)
+    local like = quality == 3 and LIKE_GREEN[itemID or 0]
+    if like then quality, level = 2, like end
+
     local byQuality = TABLES[classID]
     local rows = byQuality and quality and byQuality[quality]
     if not rows or not level then return nil end
     for _, row in ipairs(rows) do
-        if level >= row[1] and level <= row[2] then return row end
+        if level >= row[1] and level <= row[2] then
+            local key = classID .. ":" .. quality .. ":" .. row[1]
+            if like then
+                -- sin clave: no cuentan ni en los azules ni en los verdes
+                row, key = Copy(row), nil
+                row.unconfirmed = true
+            elseif salvager and quality == 2 then
+                row, key = Salvaged(row), key .. "+"
+            end
+            return row, key
+        end
     end
     return nil
 end
@@ -127,10 +181,10 @@ end
 function M.Value(row, price)
     local total, complete = 0, not row.unconfirmed
     for i = 3, #row do
-        local chance, low, high, itemID = unpack(row[i])
+        local chance, low, high, itemID, mean = unpack(row[i])
         local each = price(itemID)
         if each and not row.unconfirmed then
-            total = total + chance / 100 * (low + high) / 2 * each
+            total = total + chance / 100 * (mean or (low + high) / 2) * each
         else
             complete = false
         end

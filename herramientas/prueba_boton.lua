@@ -71,10 +71,14 @@ function Frame:CreateFontString()
 end
 function Frame:SetText(text) self.text = text end
 function Frame:GetText() return self.text end
-function Frame:SetOwner(owner) self.owner = owner; self.lines = {} end
+function Frame:SetOwner(owner) self.owner = owner; self.lines, self.right = {}, {} end
 function Frame:IsOwned(owner) return self.owner == owner end
 function Frame:AddLine(text) self.lines[#self.lines + 1] = text end
-function Frame:AddDoubleLine(text) self.lines[#self.lines + 1] = text end
+function Frame:AddDoubleLine(text, right)
+    self.lines[#self.lines + 1] = text
+    self.right[text] = right
+end
+function Frame:SetDesaturated(on) self.gray = on end
 
 -- ------------------------------------------------------------- API del juego
 
@@ -114,7 +118,17 @@ local function Setup(opts)
             return itemID, nil, nil, nil, nil, (itemID == 247883 or itemID == 2589) and 7 or 4
         end,
         RequestLoadItemDataByID = function() end,
+        -- opts.info: { calidad, nivel, precio de tienda, clase }
+        GetItemInfo = function()
+            local i = opts.info
+            if i then return "x", nil, i[1], i[2], nil, nil, nil, nil, nil, nil, i[3], i[4] end
+        end,
+        GetItemNameByID = function(id) return id == 279985 and opts.salvagerName or nil end,
     }
+    Auctionator = opts.prices and { API = { v1 = {
+        GetAuctionPriceByItemID = function(_, id) return opts.prices[id] end,
+        GetAuctionPriceByItemLink = function() return opts.prices.item end,
+    } } } or nil
     InCombatLockdown = function() return state.combat end
     C_SpellBook, IsSpellKnown = nil, nil
     issecretvalue = function(v) return v == SECRET end
@@ -160,6 +174,13 @@ local function Setup(opts)
     end
     PickupMacro = function(index) cursor = index end
 
+    GetTime = function() return state.time or 0 end
+    GetBuildInfo = function() return "1.60.1", "71542" end
+    C_UnitAuras = { GetPlayerAuraBySpellID = function(id) return state.buff and id == 1283701 and {} or nil end }
+    GetNumLootItems = function() return state.loot and #state.loot or 0 end
+    GetLootSlotLink = function(slot) return "|Hitem:" .. state.loot[slot][1] .. "::|h[x]|h" end
+    GetLootSlotInfo = function(slot) return 1, "x", state.loot[slot][2] end
+
     SlashCmdList = {}
     strlower = string.lower
     strtrim = function(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
@@ -181,7 +202,12 @@ local function Login(saved, opts)
         assert(loadfile(dir .. "/" .. file))("DisenchantForever", ns)
     end
     local loader = frames[#frames]
-    local function Fire(event, ...) loader.scripts.OnEvent(loader, event, ...) end
+    local function Fire(event, ...)
+        for _, f in ipairs(frames) do
+            if f.scripts.OnEvent and (f == loader or event:find("^UNIT_SPELL") or event:find("^LOOT")
+                or event == "BAG_UPDATE_DELAYED") then f.scripts.OnEvent(f, event, ...) end
+        end
+    end
     Fire("ADDON_LOADED", "DisenchantForever")
     Fire("SPELLS_CHANGED")      -- antes de PLAYER_LOGIN: el boton aun no existe
     Fire("PLAYER_LOGIN")
@@ -509,6 +535,151 @@ ui.Slash("status")
 expect("diagnostico", Said('gamepad mode: no | macro "Dis. Forever": none'), true)
 expect("nada bloqueado", #blocked, 0)
 
+print("-- Arcane Salvager")
+local function Has(text)
+    for _, line in ipairs(GameTooltip.lines) do
+        if tostring(line):find(text, 1, true) then return true end
+    end
+    return false
+end
+local function Hover(ui) ui.button.scripts.OnEnter(ui.button) end
+-- armadura verde 28: 75% polvo 1-2, 20% esencia 1-2, 5% fragmento; todo a 100 de cobre
+local PRICES = { [11083] = 100, [11082] = 100, [11084] = 100, item = 170 }
+local GREEN28 = { knows = true, info = { 2, 28, 10, 4 }, prices = PRICES }
+ui = Login(nil, GREEN28)
+expect("apagado de serie", DisenchantForeverDB.salvager, false)
+expect("icono gris", ui.button.salvager.icon.gray, true)
+Hover(ui)
+expect("titulo de siempre", GameTooltip.right["Disenchant"], "0g 1s 48c")
+expect("cantidad de siempre", Has("75%  1-2"), true)
+expect("mejor vender", Has("Better to sell at the auction house"), true)
+ui.button.salvager.scripts.OnClick(ui.button.salvager)
+expect("el icono lo enciende", DisenchantForeverDB.salvager, true)
+expect("icono en color", ui.button.salvager.icon.gray, false)
+expect("la ventanita lo dice", Has("On. Click to turn it off."), true)
+Hover(ui)
+expect("titulo con el salvager", GameTooltip.right["Disenchant (Arcane Salvager)"], "0g 1s 95c")
+expect("cantidad con uno mas", Has("75%  1-3"), true)
+expect("el fragmento igual", Has("5%  1  "), true)
+expect("mejor desencantar", Has("Better to disenchant"), true)
+ui = Login(Saved(), GREEN28)
+expect("sigue tras /reload", DisenchantForeverDB.salvager and not ui.button.salvager.icon.gray, true)
+ui.Slash("options")
+local salvagerCheck = ui.options.checks[7]
+expect("casilla marcada", salvagerCheck.strings[1].text, ui.ns.style.TICK)
+ui.Slash("salvager")
+expect("/dis salvager lo apaga", DisenchantForeverDB.salvager, false)
+expect("lo dice", Said("Arcane Salvager: off."), true)
+expect("casilla al dia", salvagerCheck.strings[1].text, "")
+expect("icono al dia", ui.button.salvager.icon.gray, true)
+state.combat = true
+salvagerCheck.scripts.OnClick(salvagerCheck)
+expect("casilla en combate", DisenchantForeverDB.salvager and not ui.button.salvager.icon.gray, true)
+expect("nada bloqueado", #blocked, 0)
+state.combat = false
+ui.Slash("status")
+expect("diagnostico", Said("salvager: yes"), true)
+ui = Login({ salvager = true }, { knows = true, info = { 3, 28, 10, 4 }, prices = PRICES })
+Hover(ui)
+expect("azul: sin cambios", GameTooltip.right["Disenchant"], "0g 1s 0c")
+ui = Login({ salvager = true }, { knows = true, info = { 4, 60, 10, 4 }, prices = { [20725] = 9, [14344] = 9, item = 1 } })
+Hover(ui)
+expect("epico 60: sin precio", GameTooltip.right["Disenchant"], "?")
+expect("y sin consejo", Has("Better"), false)
+ui = Login({ salvager = true }, { knows = true, info = { 2, 28, 10, 4 }, salvagerName = "Recuperador Arcano" })
+Hover(ui)
+expect("nombre del juego, sin Auctionator", GameTooltip.right["Disenchant (Recuperador Arcano)"], "")
+
+print("-- aprender de lo que se desencanta")
+DisenchantForeverData = nil
+local casts = 0
+local function Disenchant(ui, loot)
+    casts = casts + 1
+    local guid = "cast" .. casts
+    state.bagEmpty = false
+    ui.Fire("UNIT_SPELLCAST_START", "player", guid, 13262)
+    ui.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", guid, 13262)
+    state.loot = loot
+    ui.Fire("LOOT_READY")
+    ui.Fire("LOOT_OPENED")
+    state.loot, state.bagEmpty = nil, true
+    ui.Fire("BAG_UPDATE_DELAYED")
+    state.bagEmpty = false
+    ui.Fire("BAG_UPDATE_DELAYED")
+end
+local function Seen(key, what)
+    local bracket = DisenchantForeverData.seen[key]
+    return bracket and bracket[what]
+end
+ui = Login(nil, GREEN28)
+ui.Slash("export")
+expect("sin nada que exportar", Said("nothing learned yet."), true)
+Disenchant(ui, { { 11083, 2 } })
+expect("apuntado una vez", Seen("4:2:26", "11083x2"), 1)
+Disenchant(ui, { { 11083, 1 }, { 11083, 1 } })
+expect("repartido en dos huecos", Seen("4:2:26", "11083x2"), 2)
+state.buff = true
+Disenchant(ui, { { 11083, 3 } })
+expect("con el buff va aparte", Seen("4:2:26+", "11083x3"), 1)
+state.buff = false
+Disenchant(ui, { { 11083, 1 }, { 2589, 4 } })
+expect("botin con otra cosa no", ui.ns.learn.Count(), 3)
+state.combat = true
+Disenchant(ui, { { 11083, 1 } })
+state.combat = false
+expect("en combate no", ui.ns.learn.Count(), 3)
+ui.Fire("UNIT_SPELLCAST_START", "player", SECRET, SECRET)
+ui.Fire("UNIT_SPELLCAST_START", "player", "otro", 999)
+ui.Slash("status")
+expect("diagnostico", Said("learned from 3 disenchants (1 near a salvager) | left out: 2"), true)
+expect("sin errores", Said("recording error"), false)
+expect("nada bloqueado", #blocked, 0)
+Hover(ui)
+expect("con pocos no lo menciona", Has("of your own"), false)
+for i = 1, 40 do Disenchant(ui, { { 11083, i % 2 + 1 } }) end
+Hover(ui)
+expect("con mas si", Has("Counts 42 disenchants of your own"), true)
+expect("otro personaje ve lo mismo", (function() ui = Login(nil, GREEN28); Hover(ui); return Has("Counts 42") end)(), true)
+
+ui.Slash("export")
+local export = DisenchantForeverExportar
+expect("exporta", export.text:match("4:2:26 [^\n]+"), "4:2:26 11083x1=20 11083x2=22")
+expect("sin nombres ni objetos", export.text:find("2042") or export.text:find("Staff"), nil)
+
+ui.Slash("forget")
+expect("olvidar pide confirmar", ui.ns.learn.Count(), 43)
+ui.Slash("forget yes")
+expect("y olvida", ui.ns.learn.Count(), 0)
+
+print("-- epicos: del ? al consejo")
+local EPIC60 = { knows = true, info = { 4, 60, 10, 4 }, prices = { [20725] = 900, [14344] = 90, item = 1 } }
+ui = Login(nil, EPIC60)
+for _ = 1, 12 do Disenchant(ui, { { 20725, 1 } }) end
+Hover(ui)
+expect("12: dice cuantos faltan", Has("Your own disenchants so far: 12 of 30"), true)
+expect("12: sin precio", GameTooltip.right["Disenchant"], "?")
+for _ = 1, 18 do Disenchant(ui, { { 14344, 3 } }) end
+Hover(ui)
+expect("30: porcentaje propio", Has("40%  1  ") and Has("60%  3  "), true)
+expect("30: valor", GameTooltip.right["Disenchant"], "0g 5s 22c")
+expect("30: sin consejo", Has("Better"), false)
+expect("30: lo dice", Has("too few for advice"), true)
+for _ = 1, 70 do Disenchant(ui, { { 20725, 1 } }) end
+Hover(ui)
+expect("100: aconseja", Has("Better to disenchant"), true)
+
+print("-- azules raros")
+DisenchantForeverData = nil
+ui = Login(nil, { knows = true, info = { 3, 37, 10, 4 }, item = "|cff|Hitem:10329::|h[Scarlet Belt]|h|r" })
+Disenchant(ui, { { 11137, 2 } })
+expect("los de la lista no cuentan", ui.ns.learn.Count(), 0)
+ui = Login(nil, { knows = true, info = { 3, 37, 10, 4 } })
+Disenchant(ui, { { 11137, 2 } })
+expect("uno sin fichar tampoco", ui.ns.learn.Count(), 0)
+Disenchant(ui, { { 11139, 1 } })
+expect("el normal si", Seen("4:3:36", "11139x1"), 1)
+DisenchantForeverData = nil
+
 print("-- textos")
 ui = Login(nil, { knows = true })
 ui.button.scripts.OnEnter(ui.button)
@@ -535,7 +706,23 @@ local NEW = { "/dis options opens the options window.", "the button will show wh
     "the game did not let me make the macro: %s",
     'macro "%s" ready and on your cursor: drop it on an action bar. It is also in /macro.',
     "  |cffffd100/dis gamepad|r - gamepad mode: a macro that follows the next item",
-    "  |cffffd100/dis macro|r - make that macro and put it on your cursor" }
+    "  |cffffd100/dis macro|r - make that macro and put it on your cursor",
+    "Count the Arcane Salvager",
+    "Shows what items give, and are worth, when disenchanted near one. Only greens change.",
+    "It is an estimate: the game does not say how much it adds.",
+    "On. Click to turn it off.", "Off. Click to turn it on.",
+    "Arcane Salvager: on.", "Arcane Salvager: off.",
+    "  |cffffd100/dis salvager|r - count the Arcane Salvager in materials and values",
+    "Your own disenchants so far: %d of %d",
+    "Counts %d disenchants of your own",
+    "From %d disenchants of your own, too few for advice",
+    "From %d disenchants of your own",
+    "nothing learned yet.",
+    "forgotten: %d disenchants.",
+    "this deletes what the addon learned from %d disenchants. Type |cffffd100/dis forget yes|r to do it.",
+    "Press Ctrl+C to copy it. It holds only counts: no names, characters or realms.",
+    "  |cffffd100/dis export|r - copy what the addon has learned",
+    "  |cffffd100/dis forget|r - delete what the addon has learned" }
 local languages = 0
 for lang, texts in pairs(ui.ns.L) do
     languages = languages + 1

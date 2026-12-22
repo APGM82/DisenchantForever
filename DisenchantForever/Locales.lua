@@ -102,6 +102,26 @@ ns.L.esES = {
     ["gamepad mode on: the macro \"%s\" follows the next item, with the button shown or hidden."] = "modo mando activado: la macro \"%s\" sigue al siguiente objeto, con el boton visible u oculto.",
     ["gamepad mode off: the macro \"%s\" does nothing until you turn it back on."] = "modo mando desactivado: la macro \"%s\" no hace nada hasta que lo vuelvas a activar.",
     ["  |cffffd100/dis gamepad|r - gamepad mode: a macro that follows the next item"] = "  |cffffd100/dis gamepad|r - modo mando: una macro que sigue al siguiente objeto",
+
+    ["Count the Arcane Salvager"] = "Contar el Recuperador Arcano",
+    ["Shows what items give, and are worth, when disenchanted near one. Only greens change."] = "Muestra lo que dan y lo que valen los objetos si los desencantas cerca de uno. Solo cambian los verdes.",
+    ["It is an estimate: the game does not say how much it adds."] = "Es una estimacion: el juego no dice cuanto anade.",
+    ["On. Click to turn it off."] = "Activado. Haz clic para desactivarlo.",
+    ["Off. Click to turn it on."] = "Desactivado. Haz clic para activarlo.",
+    ["Arcane Salvager: on."] = "Recuperador Arcano: activado.",
+    ["Arcane Salvager: off."] = "Recuperador Arcano: desactivado.",
+    ["  |cffffd100/dis salvager|r - count the Arcane Salvager in materials and values"] = "  |cffffd100/dis salvager|r - cuenta el Recuperador Arcano en materiales y valores",
+
+    ["Your own disenchants so far: %d of %d"] = "Desencantados tuyos hasta ahora: %d de %d",
+    ["Counts %d disenchants of your own"] = "Cuenta %d desencantados tuyos",
+    ["From %d disenchants of your own, too few for advice"] = "De %d desencantados tuyos, pocos para aconsejar",
+    ["From %d disenchants of your own"] = "De %d desencantados tuyos",
+    ["nothing learned yet."] = "todavia no hay nada aprendido.",
+    ["forgotten: %d disenchants."] = "olvidado: %d desencantados.",
+    ["this deletes what the addon learned from %d disenchants. Type |cffffd100/dis forget yes|r to do it."] = "esto borra lo que el addon ha aprendido de %d desencantados. Escribe |cffffd100/dis forget yes|r para hacerlo.",
+    ["Press Ctrl+C to copy it. It holds only counts: no names, characters or realms."] = "Pulsa Ctrl+C para copiarlo. Solo lleva recuentos: ni nombres, ni personajes, ni reinos.",
+    ["  |cffffd100/dis export|r - copy what the addon has learned"] = "  |cffffd100/dis export|r - copia lo que el addon ha aprendido",
+    ["  |cffffd100/dis forget|r - delete what the addon has learned"] = "  |cffffd100/dis forget|r - borra lo que el addon ha aprendido",
 }
 
 ns.L.esMX = ns.L.esES
@@ -202,6 +222,26 @@ ns.L.deDE = {
     ["gamepad mode on: the macro \"%s\" follows the next item, with the button shown or hidden."] = "Gamepad-Modus an: das Makro \"%s\" folgt dem naechsten Gegenstand, ob die Schaltflaeche sichtbar ist oder nicht.",
     ["gamepad mode off: the macro \"%s\" does nothing until you turn it back on."] = "Gamepad-Modus aus: das Makro \"%s\" tut nichts, bis du ihn wieder einschaltest.",
     ["  |cffffd100/dis gamepad|r - gamepad mode: a macro that follows the next item"] = "  |cffffd100/dis gamepad|r - Gamepad-Modus: ein Makro, das dem naechsten Gegenstand folgt",
+
+    ["Count the Arcane Salvager"] = "Arkanen Wiederverwerter einrechnen",
+    ["Shows what items give, and are worth, when disenchanted near one. Only greens change."] = "Zeigt, was Gegenstaende ergeben und wert sind, wenn man sie in seiner Naehe entzaubert. Nur Gruenes aendert sich.",
+    ["It is an estimate: the game does not say how much it adds."] = "Das ist eine Schaetzung: Das Spiel verraet nicht, wie viel er bringt.",
+    ["On. Click to turn it off."] = "An. Klicken zum Ausschalten.",
+    ["Off. Click to turn it on."] = "Aus. Klicken zum Einschalten.",
+    ["Arcane Salvager: on."] = "Arkaner Wiederverwerter: an.",
+    ["Arcane Salvager: off."] = "Arkaner Wiederverwerter: aus.",
+    ["  |cffffd100/dis salvager|r - count the Arcane Salvager in materials and values"] = "  |cffffd100/dis salvager|r - Arkanen Wiederverwerter bei Materialien und Werten einrechnen",
+
+    ["Your own disenchants so far: %d of %d"] = "Eigene Entzauberungen bisher: %d von %d",
+    ["Counts %d disenchants of your own"] = "Beruecksichtigt %d eigene Entzauberungen",
+    ["From %d disenchants of your own, too few for advice"] = "Aus %d eigenen Entzauberungen, zu wenige fuer einen Rat",
+    ["From %d disenchants of your own"] = "Aus %d eigenen Entzauberungen",
+    ["nothing learned yet."] = "noch nichts gelernt.",
+    ["forgotten: %d disenchants."] = "vergessen: %d Entzauberungen.",
+    ["this deletes what the addon learned from %d disenchants. Type |cffffd100/dis forget yes|r to do it."] = "das loescht, was das Addon aus %d Entzauberungen gelernt hat. Zum Bestaetigen |cffffd100/dis forget yes|r eingeben.",
+    ["Press Ctrl+C to copy it. It holds only counts: no names, characters or realms."] = "Mit Strg+C kopieren. Es enthaelt nur Zahlen: keine Namen, Charaktere oder Realms.",
+    ["  |cffffd100/dis export|r - copy what the addon has learned"] = "  |cffffd100/dis export|r - Gelerntes kopieren",
+    ["  |cffffd100/dis forget|r - delete what the addon has learned"] = "  |cffffd100/dis forget|r - Gelerntes loeschen",
 }
 
 ns.L.frFR = {
@@ -300,6 +340,26 @@ ns.L.frFR = {
     ["gamepad mode on: the macro \"%s\" follows the next item, with the button shown or hidden."] = "mode manette active : la macro \"%s\" suit l'objet suivant, que le bouton soit affiche ou cache.",
     ["gamepad mode off: the macro \"%s\" does nothing until you turn it back on."] = "mode manette desactive : la macro \"%s\" ne fait rien tant que vous ne le reactivez pas.",
     ["  |cffffd100/dis gamepad|r - gamepad mode: a macro that follows the next item"] = "  |cffffd100/dis gamepad|r - mode manette : une macro qui suit l'objet suivant",
+
+    ["Count the Arcane Salvager"] = "Compter le Recuperateur arcanique",
+    ["Shows what items give, and are worth, when disenchanted near one. Only greens change."] = "Montre ce que donnent et valent les objets desenchantes a proximite. Seuls les verts changent.",
+    ["It is an estimate: the game does not say how much it adds."] = "C'est une estimation : le jeu ne dit pas combien il ajoute.",
+    ["On. Click to turn it off."] = "Active. Cliquez pour desactiver.",
+    ["Off. Click to turn it on."] = "Desactive. Cliquez pour activer.",
+    ["Arcane Salvager: on."] = "Recuperateur arcanique : active.",
+    ["Arcane Salvager: off."] = "Recuperateur arcanique : desactive.",
+    ["  |cffffd100/dis salvager|r - count the Arcane Salvager in materials and values"] = "  |cffffd100/dis salvager|r - compte le Recuperateur arcanique dans les materiaux et les valeurs",
+
+    ["Your own disenchants so far: %d of %d"] = "Vos desenchantements jusqu'ici : %d sur %d",
+    ["Counts %d disenchants of your own"] = "Compte %d de vos desenchantements",
+    ["From %d disenchants of your own, too few for advice"] = "D'apres %d de vos desenchantements, trop peu pour un conseil",
+    ["From %d disenchants of your own"] = "D'apres %d de vos desenchantements",
+    ["nothing learned yet."] = "rien d'appris pour le moment.",
+    ["forgotten: %d disenchants."] = "oublie : %d desenchantements.",
+    ["this deletes what the addon learned from %d disenchants. Type |cffffd100/dis forget yes|r to do it."] = "ceci efface ce que l'addon a appris de %d desenchantements. Tapez |cffffd100/dis forget yes|r pour le faire.",
+    ["Press Ctrl+C to copy it. It holds only counts: no names, characters or realms."] = "Appuyez sur Ctrl+C pour le copier. Il ne contient que des totaux : ni noms, ni personnages, ni royaumes.",
+    ["  |cffffd100/dis export|r - copy what the addon has learned"] = "  |cffffd100/dis export|r - copie ce que l'addon a appris",
+    ["  |cffffd100/dis forget|r - delete what the addon has learned"] = "  |cffffd100/dis forget|r - efface ce que l'addon a appris",
 }
 
 ns.L.itIT = {
@@ -398,6 +458,26 @@ ns.L.itIT = {
     ["gamepad mode on: the macro \"%s\" follows the next item, with the button shown or hidden."] = "modalita gamepad attiva: la macro \"%s\" segue il prossimo oggetto, con il pulsante visibile o nascosto.",
     ["gamepad mode off: the macro \"%s\" does nothing until you turn it back on."] = "modalita gamepad disattivata: la macro \"%s\" non fa nulla finche non la riattivi.",
     ["  |cffffd100/dis gamepad|r - gamepad mode: a macro that follows the next item"] = "  |cffffd100/dis gamepad|r - modalita gamepad: una macro che segue il prossimo oggetto",
+
+    ["Count the Arcane Salvager"] = "Conta l'Arcane Salvager",
+    ["Shows what items give, and are worth, when disenchanted near one. Only greens change."] = "Mostra cosa danno e quanto valgono gli oggetti disincantati nelle vicinanze. Cambiano solo i verdi.",
+    ["It is an estimate: the game does not say how much it adds."] = "E una stima: il gioco non dice quanto aggiunge.",
+    ["On. Click to turn it off."] = "Attivo. Clicca per disattivarlo.",
+    ["Off. Click to turn it on."] = "Disattivato. Clicca per attivarlo.",
+    ["Arcane Salvager: on."] = "Arcane Salvager: attivo.",
+    ["Arcane Salvager: off."] = "Arcane Salvager: disattivato.",
+    ["  |cffffd100/dis salvager|r - count the Arcane Salvager in materials and values"] = "  |cffffd100/dis salvager|r - conta l'Arcane Salvager in materiali e valori",
+
+    ["Your own disenchants so far: %d of %d"] = "I tuoi disincanti finora: %d di %d",
+    ["Counts %d disenchants of your own"] = "Conta %d dei tuoi disincanti",
+    ["From %d disenchants of your own, too few for advice"] = "Da %d dei tuoi disincanti, troppo pochi per un consiglio",
+    ["From %d disenchants of your own"] = "Da %d dei tuoi disincanti",
+    ["nothing learned yet."] = "ancora niente di appreso.",
+    ["forgotten: %d disenchants."] = "dimenticati: %d disincanti.",
+    ["this deletes what the addon learned from %d disenchants. Type |cffffd100/dis forget yes|r to do it."] = "questo cancella cio che l'addon ha appreso da %d disincanti. Scrivi |cffffd100/dis forget yes|r per farlo.",
+    ["Press Ctrl+C to copy it. It holds only counts: no names, characters or realms."] = "Premi Ctrl+C per copiarlo. Contiene solo conteggi: niente nomi, personaggi o reami.",
+    ["  |cffffd100/dis export|r - copy what the addon has learned"] = "  |cffffd100/dis export|r - copia cio che l'addon ha appreso",
+    ["  |cffffd100/dis forget|r - delete what the addon has learned"] = "  |cffffd100/dis forget|r - cancella cio che l'addon ha appreso",
 }
 
 ns.L.ptBR = {
@@ -496,6 +576,26 @@ ns.L.ptBR = {
     ["gamepad mode on: the macro \"%s\" follows the next item, with the button shown or hidden."] = "modo controle ligado: a macro \"%s\" segue o proximo item, com o botao visivel ou oculto.",
     ["gamepad mode off: the macro \"%s\" does nothing until you turn it back on."] = "modo controle desligado: a macro \"%s\" nao faz nada ate voce liga-lo de novo.",
     ["  |cffffd100/dis gamepad|r - gamepad mode: a macro that follows the next item"] = "  |cffffd100/dis gamepad|r - modo controle: uma macro que segue o proximo item",
+
+    ["Count the Arcane Salvager"] = "Contar o Recuperador Arcano",
+    ["Shows what items give, and are worth, when disenchanted near one. Only greens change."] = "Mostra o que os itens dao e quanto valem se desencantados perto de um. So os verdes mudam.",
+    ["It is an estimate: the game does not say how much it adds."] = "E uma estimativa: o jogo nao diz quanto ele acrescenta.",
+    ["On. Click to turn it off."] = "Ligado. Clique para desligar.",
+    ["Off. Click to turn it on."] = "Desligado. Clique para ligar.",
+    ["Arcane Salvager: on."] = "Recuperador Arcano: ligado.",
+    ["Arcane Salvager: off."] = "Recuperador Arcano: desligado.",
+    ["  |cffffd100/dis salvager|r - count the Arcane Salvager in materials and values"] = "  |cffffd100/dis salvager|r - conta o Recuperador Arcano nos materiais e valores",
+
+    ["Your own disenchants so far: %d of %d"] = "Seus desencantamentos ate agora: %d de %d",
+    ["Counts %d disenchants of your own"] = "Conta %d desencantamentos seus",
+    ["From %d disenchants of your own, too few for advice"] = "De %d desencantamentos seus, poucos para aconselhar",
+    ["From %d disenchants of your own"] = "De %d desencantamentos seus",
+    ["nothing learned yet."] = "nada aprendido ainda.",
+    ["forgotten: %d disenchants."] = "esquecido: %d desencantamentos.",
+    ["this deletes what the addon learned from %d disenchants. Type |cffffd100/dis forget yes|r to do it."] = "isto apaga o que o addon aprendeu com %d desencantamentos. Digite |cffffd100/dis forget yes|r para confirmar.",
+    ["Press Ctrl+C to copy it. It holds only counts: no names, characters or realms."] = "Pressione Ctrl+C para copiar. So contem contagens: sem nomes, personagens ou reinos.",
+    ["  |cffffd100/dis export|r - copy what the addon has learned"] = "  |cffffd100/dis export|r - copia o que o addon aprendeu",
+    ["  |cffffd100/dis forget|r - delete what the addon has learned"] = "  |cffffd100/dis forget|r - apaga o que o addon aprendeu",
 }
 
 ns.L.ruRU = {
@@ -594,6 +694,26 @@ ns.L.ruRU = {
     ["gamepad mode on: the macro \"%s\" follows the next item, with the button shown or hidden."] = "режим геймпада включён: макрос «%s» следует за следующим предметом, видна кнопка или нет.",
     ["gamepad mode off: the macro \"%s\" does nothing until you turn it back on."] = "режим геймпада выключен: макрос «%s» ничего не делает, пока вы снова его не включите.",
     ["  |cffffd100/dis gamepad|r - gamepad mode: a macro that follows the next item"] = "  |cffffd100/dis gamepad|r — режим геймпада: макрос, который следует за следующим предметом",
+
+    ["Count the Arcane Salvager"] = "Учитывать чародейский утилизатор",
+    ["Shows what items give, and are worth, when disenchanted near one. Only greens change."] = "Показывает, что дают и сколько стоят предметы, если распылять их рядом с ним. Меняются только зеленые.",
+    ["It is an estimate: the game does not say how much it adds."] = "Это оценка: игра не сообщает, сколько он добавляет.",
+    ["On. Click to turn it off."] = "Включено. Щелкните, чтобы выключить.",
+    ["Off. Click to turn it on."] = "Выключено. Щелкните, чтобы включить.",
+    ["Arcane Salvager: on."] = "Чародейский утилизатор: вкл.",
+    ["Arcane Salvager: off."] = "Чародейский утилизатор: выкл.",
+    ["  |cffffd100/dis salvager|r - count the Arcane Salvager in materials and values"] = "  |cffffd100/dis salvager|r — учитывать чародейский утилизатор в материалах и стоимости",
+
+    ["Your own disenchants so far: %d of %d"] = "Ваших распылений пока: %d из %d",
+    ["Counts %d disenchants of your own"] = "Учтено ваших распылений: %d",
+    ["From %d disenchants of your own, too few for advice"] = "По вашим распылениям (%d), для совета мало",
+    ["From %d disenchants of your own"] = "По вашим распылениям: %d",
+    ["nothing learned yet."] = "пока ничего не изучено.",
+    ["forgotten: %d disenchants."] = "забыто распылений: %d.",
+    ["this deletes what the addon learned from %d disenchants. Type |cffffd100/dis forget yes|r to do it."] = "это удалит все, что аддон узнал из распылений (%d). Введите |cffffd100/dis forget yes|r, чтобы подтвердить.",
+    ["Press Ctrl+C to copy it. It holds only counts: no names, characters or realms."] = "Нажмите Ctrl+C, чтобы скопировать. Здесь только подсчеты: без имен, персонажей и миров.",
+    ["  |cffffd100/dis export|r - copy what the addon has learned"] = "  |cffffd100/dis export|r — скопировать изученное",
+    ["  |cffffd100/dis forget|r - delete what the addon has learned"] = "  |cffffd100/dis forget|r — удалить изученное",
 }
 
 ns.L.koKR = {
@@ -692,6 +812,26 @@ ns.L.koKR = {
     ["gamepad mode on: the macro \"%s\" follows the next item, with the button shown or hidden."] = "게임패드 모드 켜짐: 버튼이 보이든 숨겨져 있든 매크로 \"%s\"가 다음 아이템을 따라갑니다.",
     ["gamepad mode off: the macro \"%s\" does nothing until you turn it back on."] = "게임패드 모드 꺼짐: 다시 켤 때까지 매크로 \"%s\"는 아무것도 하지 않습니다.",
     ["  |cffffd100/dis gamepad|r - gamepad mode: a macro that follows the next item"] = "  |cffffd100/dis gamepad|r - 게임패드 모드: 다음 아이템을 따라가는 매크로",
+
+    ["Count the Arcane Salvager"] = "비전 수거기 반영",
+    ["Shows what items give, and are worth, when disenchanted near one. Only greens change."] = "비전 수거기 근처에서 마력을 추출할 때 나오는 재료와 가치를 보여 줍니다. 고급(녹색) 아이템만 달라집니다.",
+    ["It is an estimate: the game does not say how much it adds."] = "추정치입니다. 게임에서는 얼마나 더 나오는지 알려 주지 않습니다.",
+    ["On. Click to turn it off."] = "켜짐. 클릭하면 끕니다.",
+    ["Off. Click to turn it on."] = "꺼짐. 클릭하면 켭니다.",
+    ["Arcane Salvager: on."] = "비전 수거기: 켜짐.",
+    ["Arcane Salvager: off."] = "비전 수거기: 꺼짐.",
+    ["  |cffffd100/dis salvager|r - count the Arcane Salvager in materials and values"] = "  |cffffd100/dis salvager|r - 재료와 가치에 비전 수거기 반영",
+
+    ["Your own disenchants so far: %d of %d"] = "지금까지 내 마력 추출: %d/%d",
+    ["Counts %d disenchants of your own"] = "내 마력 추출 %d회 반영",
+    ["From %d disenchants of your own, too few for advice"] = "내 마력 추출 %d회 기준, 조언하기에는 부족함",
+    ["From %d disenchants of your own"] = "내 마력 추출 %d회 기준",
+    ["nothing learned yet."] = "아직 배운 것이 없습니다.",
+    ["forgotten: %d disenchants."] = "마력 추출 %d회 기록을 지웠습니다.",
+    ["this deletes what the addon learned from %d disenchants. Type |cffffd100/dis forget yes|r to do it."] = "마력 추출 %d회에서 배운 내용을 지웁니다. 지우려면 |cffffd100/dis forget yes|r를 입력하세요.",
+    ["Press Ctrl+C to copy it. It holds only counts: no names, characters or realms."] = "Ctrl+C로 복사하세요. 횟수만 들어 있으며 이름, 캐릭터, 서버 정보는 없습니다.",
+    ["  |cffffd100/dis export|r - copy what the addon has learned"] = "  |cffffd100/dis export|r - 배운 내용 복사",
+    ["  |cffffd100/dis forget|r - delete what the addon has learned"] = "  |cffffd100/dis forget|r - 배운 내용 지우기",
 }
 
 ns.L.zhCN = {
@@ -790,6 +930,26 @@ ns.L.zhCN = {
     ["gamepad mode on: the macro \"%s\" follows the next item, with the button shown or hidden."] = "手柄模式已开启：无论按钮显示还是隐藏，宏“%s”都会跟随下一件物品。",
     ["gamepad mode off: the macro \"%s\" does nothing until you turn it back on."] = "手柄模式已关闭：在你重新开启之前，宏“%s”不会做任何事。",
     ["  |cffffd100/dis gamepad|r - gamepad mode: a macro that follows the next item"] = "  |cffffd100/dis gamepad|r - 手柄模式：一个跟随下一件物品的宏",
+
+    ["Count the Arcane Salvager"] = "计入奥术回收器",
+    ["Shows what items give, and are worth, when disenchanted near one. Only greens change."] = "显示在奥术回收器附近分解时物品的产出和价值。只有绿色物品会变化。",
+    ["It is an estimate: the game does not say how much it adds."] = "这是估算值：游戏没有说明具体加成。",
+    ["On. Click to turn it off."] = "已开启。点击关闭。",
+    ["Off. Click to turn it on."] = "已关闭。点击开启。",
+    ["Arcane Salvager: on."] = "奥术回收器：开启。",
+    ["Arcane Salvager: off."] = "奥术回收器：关闭。",
+    ["  |cffffd100/dis salvager|r - count the Arcane Salvager in materials and values"] = "  |cffffd100/dis salvager|r - 在材料和价值中计入奥术回收器",
+
+    ["Your own disenchants so far: %d of %d"] = "你目前的分解次数：%d/%d",
+    ["Counts %d disenchants of your own"] = "已计入你的 %d 次分解",
+    ["From %d disenchants of your own, too few for advice"] = "来自你的 %d 次分解，数量太少，不给建议",
+    ["From %d disenchants of your own"] = "来自你的 %d 次分解",
+    ["nothing learned yet."] = "还没有学到任何数据。",
+    ["forgotten: %d disenchants."] = "已清除：%d 次分解。",
+    ["this deletes what the addon learned from %d disenchants. Type |cffffd100/dis forget yes|r to do it."] = "这会删除插件从 %d 次分解中学到的数据。输入 |cffffd100/dis forget yes|r 确认。",
+    ["Press Ctrl+C to copy it. It holds only counts: no names, characters or realms."] = "按 Ctrl+C 复制。其中只有次数统计：没有名字、角色或服务器。",
+    ["  |cffffd100/dis export|r - copy what the addon has learned"] = "  |cffffd100/dis export|r - 复制插件学到的数据",
+    ["  |cffffd100/dis forget|r - delete what the addon has learned"] = "  |cffffd100/dis forget|r - 删除插件学到的数据",
 }
 
 ns.L.zhTW = {
@@ -888,4 +1048,24 @@ ns.L.zhTW = {
     ["gamepad mode on: the macro \"%s\" follows the next item, with the button shown or hidden."] = "手把模式已開啟：無論按鈕顯示或隱藏，巨集「%s」都會跟隨下一件物品。",
     ["gamepad mode off: the macro \"%s\" does nothing until you turn it back on."] = "手把模式已關閉：在你重新開啟之前，巨集「%s」不會做任何事。",
     ["  |cffffd100/dis gamepad|r - gamepad mode: a macro that follows the next item"] = "  |cffffd100/dis gamepad|r - 手把模式：一個跟隨下一件物品的巨集",
+
+    ["Count the Arcane Salvager"] = "計入秘法回收機",
+    ["Shows what items give, and are worth, when disenchanted near one. Only greens change."] = "顯示在秘法回收機附近分解時物品的產出和價值。只有綠色物品會變化。",
+    ["It is an estimate: the game does not say how much it adds."] = "這是估算值：遊戲沒有說明具體加成。",
+    ["On. Click to turn it off."] = "已開啟。點擊關閉。",
+    ["Off. Click to turn it on."] = "已關閉。點擊開啟。",
+    ["Arcane Salvager: on."] = "秘法回收機：開啟。",
+    ["Arcane Salvager: off."] = "秘法回收機：關閉。",
+    ["  |cffffd100/dis salvager|r - count the Arcane Salvager in materials and values"] = "  |cffffd100/dis salvager|r - 在材料和價值中計入秘法回收機",
+
+    ["Your own disenchants so far: %d of %d"] = "你目前的分解次數：%d/%d",
+    ["Counts %d disenchants of your own"] = "已計入你的 %d 次分解",
+    ["From %d disenchants of your own, too few for advice"] = "來自你的 %d 次分解，數量太少，不給建議",
+    ["From %d disenchants of your own"] = "來自你的 %d 次分解",
+    ["nothing learned yet."] = "還沒有學到任何資料。",
+    ["forgotten: %d disenchants."] = "已清除：%d 次分解。",
+    ["this deletes what the addon learned from %d disenchants. Type |cffffd100/dis forget yes|r to do it."] = "這會刪除插件從 %d 次分解中學到的資料。輸入 |cffffd100/dis forget yes|r 確認。",
+    ["Press Ctrl+C to copy it. It holds only counts: no names, characters or realms."] = "按 Ctrl+C 複製。其中只有次數統計：沒有名字、角色或伺服器。",
+    ["  |cffffd100/dis export|r - copy what the addon has learned"] = "  |cffffd100/dis export|r - 複製插件學到的資料",
+    ["  |cffffd100/dis forget|r - delete what the addon has learned"] = "  |cffffd100/dis forget|r - 刪除插件學到的資料",
 }
