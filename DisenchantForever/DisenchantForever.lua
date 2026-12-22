@@ -495,8 +495,22 @@ local function Forget(confirmed)
     end
 end
 
--- ventana con el texto para copiar
+-- ventana con el texto para copiar y el enlace del formulario
+local FORM = "https://forms.gle/FH7qB6KA5ituWatt8"
 local exportWindow
+
+-- es para copiar: si se escribe encima vuelve como estaba
+local function CopyOnly(box, text)
+    box:SetScript("OnTextChanged", function(self, typed)
+        if typed then
+            self:SetText(text())
+            self:HighlightText()
+        end
+    end)
+    box:SetScript("OnEditFocusGained", function(self) self:HighlightText() end)
+    box:SetScript("OnEditFocusLost", function(self) self:HighlightText(0, 0) end)
+    box:SetScript("OnEscapePressed", function() exportWindow:Hide() end)
+end
 
 local function ShowExport()
     if not recorder then return end
@@ -506,9 +520,9 @@ local function ShowExport()
     end
     if not exportWindow then
         local window = CreateFrame("Frame", "DisenchantForeverExportar", UIParent)
-        window:SetSize(420, 260)
+        window:SetSize(420, 330)
         window:SetPoint("CENTER")
-        window:SetFrameStrata("DIALOG")
+        window:SetFrameStrata("FULLSCREEN_DIALOG")      -- por delante de las opciones
         window:SetClampedToScreen(true)
         window:EnableMouse(true)
         S.Window(window, "Disenchant Forever", -36)
@@ -531,7 +545,7 @@ local function ShowExport()
 
         local scroll = CreateFrame("ScrollFrame", nil, window)
         scroll:SetPoint("TOPLEFT", 18, -88)
-        scroll:SetPoint("BOTTOMRIGHT", -18, 18)
+        scroll:SetPoint("BOTTOMRIGHT", -18, 88)
         S.Inset(window, scroll)
         local box = CreateFrame("EditBox", nil, scroll)
         box:SetMultiLine(true)
@@ -545,14 +559,26 @@ local function ShowExport()
             local top = self:GetVerticalScrollRange()
             self:SetVerticalScroll(math.min(math.max(self:GetVerticalScroll() - delta * 30, 0), top))
         end)
-        box:SetScript("OnEscapePressed", function() window:Hide() end)
-        -- es para copiar: si se escribe encima vuelve como estaba
-        box:SetScript("OnTextChanged", function(self, typed)
-            if typed then
-                self:SetText(window.text)
-                self:HighlightText()
-            end
-        end)
+        CopyOnly(box, function() return window.text end)
+
+        local ask = window:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        ask:SetPoint("BOTTOMLEFT", 16, 46)
+        ask:SetWidth(388)
+        ask:SetJustifyH("LEFT")
+        ask:SetTextColor(unpack(S.colors.text))
+        ask:SetText(L["Want to help correct the numbers for everybody? Paste it in this form. The link is copied the same way:"])
+
+        local link = CreateFrame("EditBox", nil, window)
+        link:SetPoint("BOTTOMLEFT", 18, 18)
+        link:SetPoint("BOTTOMRIGHT", -18, 18)
+        link:SetHeight(20)
+        link:SetAutoFocus(false)
+        link:SetFontObject("ChatFontSmall")
+        link:SetTextInsets(4, 4, 0, 0)
+        S.Inset(window, link)
+        CopyOnly(link, function() return FORM end)
+        link:SetText(FORM)
+        window.link = link
         window.box = box
         exportWindow = window
     end
@@ -1100,6 +1126,17 @@ local function BuildOptions()
         ClearBanned()
     end)
     clearButton:SetPoint("BOTTOMLEFT", 16, 14)
+
+    local shareButton = MakeButton(options, 160, "Share my counts", ShowExport)
+    shareButton:SetPoint("BOTTOMRIGHT", -16, 14)
+    shareButton:HookScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine(L["Share my counts"])
+        GameTooltip:AddLine(L["Shows what the addon has counted and the link to send it in. Nothing is sent on its own."], 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    shareButton:HookScript("OnLeave", function() GameTooltip:Hide() end)
+    options.share = shareButton
 
     options.checks = { showCheck, gamepadCheck, lockCheck, blueCheck, epicCheck, materialsCheck, salvagerCheck }
     options.macro = macroButton

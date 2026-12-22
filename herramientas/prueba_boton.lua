@@ -664,6 +664,19 @@ local export = DisenchantForeverExportar
 expect("exporta", export.text:match("4:2:26 [^\n]+"), "4:2:26 11083x1=20 11083x2=22")
 expect("sin nombres ni objetos", export.text:find("2042") or export.text:find("Staff"), nil)
 
+expect("con el enlace del formulario", export.link.text, "https://forms.gle/FH7qB6KA5ituWatt8")
+export.link.text = "pisado"
+export.link.scripts.OnTextChanged(export.link, true)
+export.box.text = "pisado"
+export.box.scripts.OnTextChanged(export.box, true)
+expect("si se escribe encima, vuelve", export.link.text:find("^https") and export.box.text == export.text, true)
+export:Hide()
+ui.Slash("options")
+ui.options.share.scripts.OnClick(ui.options.share)
+expect("el boton de las opciones la abre", export:IsShown(), true)
+export.link.scripts.OnEscapePressed(export.link)
+expect("escape la cierra", export:IsShown(), false)
+
 ui.Slash("forget")
 expect("olvidar pide confirmar", ui.ns.learn.Count(), 43)
 ui.Slash("forget yes")
@@ -740,7 +753,10 @@ local NEW = { "/dis options opens the options window.", "the button will show wh
     "this deletes what the addon learned from %d disenchants. Type |cffffd100/dis forget yes|r to do it.",
     "Press Ctrl+C to copy it. It holds only counts: no names, characters or realms.",
     "  |cffffd100/dis export|r - copy what the addon has learned",
-    "  |cffffd100/dis forget|r - delete what the addon has learned" }
+    "  |cffffd100/dis forget|r - delete what the addon has learned",
+    "Want to help correct the numbers for everybody? Paste it in this form. The link is copied the same way:",
+    "Share my counts",
+    "Shows what the addon has counted and the link to send it in. Nothing is sent on its own." }
 local languages = 0
 for lang, texts in pairs(ui.ns.L) do
     languages = languages + 1

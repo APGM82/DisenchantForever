@@ -122,6 +122,9 @@ ns.L.esES = {
     ["Press Ctrl+C to copy it. It holds only counts: no names, characters or realms."] = "Pulsa Ctrl+C para copiarlo. Solo lleva recuentos: ni nombres, ni personajes, ni reinos.",
     ["  |cffffd100/dis export|r - copy what the addon has learned"] = "  |cffffd100/dis export|r - copia lo que el addon ha aprendido",
     ["  |cffffd100/dis forget|r - delete what the addon has learned"] = "  |cffffd100/dis forget|r - borra lo que el addon ha aprendido",
+    ["Want to help correct the numbers for everybody? Paste it in this form. The link is copied the same way:"] = "Quieres ayudar a corregir los datos para todos? Pegalo en este formulario. El enlace se copia igual:",
+    ["Share my counts"] = "Compartir mis datos",
+    ["Shows what the addon has counted and the link to send it in. Nothing is sent on its own."] = "Muestra lo que el addon ha contado y el enlace para enviarlo. No se envia nada solo.",
 }
 
 ns.L.esMX = ns.L.esES
@@ -242,6 +245,9 @@ ns.L.deDE = {
     ["Press Ctrl+C to copy it. It holds only counts: no names, characters or realms."] = "Mit Strg+C kopieren. Es enthaelt nur Zahlen: keine Namen, Charaktere oder Realms.",
     ["  |cffffd100/dis export|r - copy what the addon has learned"] = "  |cffffd100/dis export|r - Gelerntes kopieren",
     ["  |cffffd100/dis forget|r - delete what the addon has learned"] = "  |cffffd100/dis forget|r - Gelerntes loeschen",
+    ["Want to help correct the numbers for everybody? Paste it in this form. The link is copied the same way:"] = "Moechtest du helfen, die Zahlen fuer alle zu verbessern? Fuege es in dieses Formular ein. Den Link kopierst du genauso:",
+    ["Share my counts"] = "Meine Daten teilen",
+    ["Shows what the addon has counted and the link to send it in. Nothing is sent on its own."] = "Zeigt, was das Addon gezaehlt hat, und den Link zum Einsenden. Von selbst wird nichts gesendet.",
 }
 
 ns.L.frFR = {
@@ -360,6 +366,9 @@ ns.L.frFR = {
     ["Press Ctrl+C to copy it. It holds only counts: no names, characters or realms."] = "Appuyez sur Ctrl+C pour le copier. Il ne contient que des totaux : ni noms, ni personnages, ni royaumes.",
     ["  |cffffd100/dis export|r - copy what the addon has learned"] = "  |cffffd100/dis export|r - copie ce que l'addon a appris",
     ["  |cffffd100/dis forget|r - delete what the addon has learned"] = "  |cffffd100/dis forget|r - efface ce que l'addon a appris",
+    ["Want to help correct the numbers for everybody? Paste it in this form. The link is copied the same way:"] = "Envie d'aider a corriger les chiffres pour tous ? Collez-le dans ce formulaire. Le lien se copie de la meme facon :",
+    ["Share my counts"] = "Partager mes donnees",
+    ["Shows what the addon has counted and the link to send it in. Nothing is sent on its own."] = "Montre ce que l'addon a compte et le lien pour l'envoyer. Rien n'est envoye tout seul.",
 }
 
 ns.L.itIT = {
@@ -478,6 +487,9 @@ ns.L.itIT = {
     ["Press Ctrl+C to copy it. It holds only counts: no names, characters or realms."] = "Premi Ctrl+C per copiarlo. Contiene solo conteggi: niente nomi, personaggi o reami.",
     ["  |cffffd100/dis export|r - copy what the addon has learned"] = "  |cffffd100/dis export|r - copia cio che l'addon ha appreso",
     ["  |cffffd100/dis forget|r - delete what the addon has learned"] = "  |cffffd100/dis forget|r - cancella cio che l'addon ha appreso",
+    ["Want to help correct the numbers for everybody? Paste it in this form. The link is copied the same way:"] = "Vuoi aiutare a correggere i numeri per tutti? Incollalo in questo modulo. Il link si copia allo stesso modo:",
+    ["Share my counts"] = "Condividi i miei dati",
+    ["Shows what the addon has counted and the link to send it in. Nothing is sent on its own."] = "Mostra cio che l'addon ha contato e il link per inviarlo. Niente viene inviato da solo.",
 }
 
 ns.L.ptBR = {
@@ -596,6 +608,9 @@ ns.L.ptBR = {
     ["Press Ctrl+C to copy it. It holds only counts: no names, characters or realms."] = "Pressione Ctrl+C para copiar. So contem contagens: sem nomes, personagens ou reinos.",
     ["  |cffffd100/dis export|r - copy what the addon has learned"] = "  |cffffd100/dis export|r - copia o que o addon aprendeu",
     ["  |cffffd100/dis forget|r - delete what the addon has learned"] = "  |cffffd100/dis forget|r - apaga o que o addon aprendeu",
+    ["Want to help correct the numbers for everybody? Paste it in this form. The link is copied the same way:"] = "Quer ajudar a corrigir os numeros para todos? Cole neste formulario. O link se copia do mesmo jeito:",
+    ["Share my counts"] = "Compartilhar meus dados",
+    ["Shows what the addon has counted and the link to send it in. Nothing is sent on its own."] = "Mostra o que o addon contou e o link para enviar. Nada e enviado sozinho.",
 }
 
 ns.L.ruRU = {
@@ -714,6 +729,9 @@ ns.L.ruRU = {
     ["Press Ctrl+C to copy it. It holds only counts: no names, characters or realms."] = "Нажмите Ctrl+C, чтобы скопировать. Здесь только подсчеты: без имен, персонажей и миров.",
     ["  |cffffd100/dis export|r - copy what the addon has learned"] = "  |cffffd100/dis export|r — скопировать изученное",
     ["  |cffffd100/dis forget|r - delete what the addon has learned"] = "  |cffffd100/dis forget|r — удалить изученное",
+    ["Want to help correct the numbers for everybody? Paste it in this form. The link is copied the same way:"] = "Хотите помочь исправить данные для всех? Вставьте текст в эту форму. Ссылка копируется так же:",
+    ["Share my counts"] = "Поделиться данными",
+    ["Shows what the addon has counted and the link to send it in. Nothing is sent on its own."] = "Показывает, что насчитал аддон, и ссылку для отправки. Само ничего не отправляется.",
 }
 
 ns.L.koKR = {
@@ -832,6 +850,9 @@ ns.L.koKR = {
     ["Press Ctrl+C to copy it. It holds only counts: no names, characters or realms."] = "Ctrl+C로 복사하세요. 횟수만 들어 있으며 이름, 캐릭터, 서버 정보는 없습니다.",
     ["  |cffffd100/dis export|r - copy what the addon has learned"] = "  |cffffd100/dis export|r - 배운 내용 복사",
     ["  |cffffd100/dis forget|r - delete what the addon has learned"] = "  |cffffd100/dis forget|r - 배운 내용 지우기",
+    ["Want to help correct the numbers for everybody? Paste it in this form. The link is copied the same way:"] = "모두를 위해 수치를 바로잡는 데 도움을 주시겠어요? 이 양식에 붙여 넣으세요. 링크도 같은 방법으로 복사합니다:",
+    ["Share my counts"] = "내 기록 공유",
+    ["Shows what the addon has counted and the link to send it in. Nothing is sent on its own."] = "애드온이 집계한 내용과 보낼 수 있는 링크를 보여 줍니다. 저절로 전송되는 것은 없습니다.",
 }
 
 ns.L.zhCN = {
@@ -950,6 +971,9 @@ ns.L.zhCN = {
     ["Press Ctrl+C to copy it. It holds only counts: no names, characters or realms."] = "按 Ctrl+C 复制。其中只有次数统计：没有名字、角色或服务器。",
     ["  |cffffd100/dis export|r - copy what the addon has learned"] = "  |cffffd100/dis export|r - 复制插件学到的数据",
     ["  |cffffd100/dis forget|r - delete what the addon has learned"] = "  |cffffd100/dis forget|r - 删除插件学到的数据",
+    ["Want to help correct the numbers for everybody? Paste it in this form. The link is copied the same way:"] = "想帮大家修正数据吗？请粘贴到这个表单中。链接也用同样的方式复制：",
+    ["Share my counts"] = "分享我的数据",
+    ["Shows what the addon has counted and the link to send it in. Nothing is sent on its own."] = "显示插件统计的内容和提交链接。不会自动发送任何内容。",
 }
 
 ns.L.zhTW = {
@@ -1068,4 +1092,7 @@ ns.L.zhTW = {
     ["Press Ctrl+C to copy it. It holds only counts: no names, characters or realms."] = "按 Ctrl+C 複製。其中只有次數統計：沒有名字、角色或伺服器。",
     ["  |cffffd100/dis export|r - copy what the addon has learned"] = "  |cffffd100/dis export|r - 複製插件學到的資料",
     ["  |cffffd100/dis forget|r - delete what the addon has learned"] = "  |cffffd100/dis forget|r - 刪除插件學到的資料",
+    ["Want to help correct the numbers for everybody? Paste it in this form. The link is copied the same way:"] = "想幫大家修正資料嗎？請貼到這個表單中。連結也用同樣的方式複製：",
+    ["Share my counts"] = "分享我的資料",
+    ["Shows what the addon has counted and the link to send it in. Nothing is sent on its own."] = "顯示插件統計的內容和提交連結。不會自動傳送任何內容。",
 }
