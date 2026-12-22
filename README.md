@@ -212,7 +212,8 @@ the salvager buff running out halfway) it leaves that one out.
 The addon sends nothing anywhere: it all stays on your computer.
 
 Some items still show as unconfirmed. If you disenchant a lot and want to
-help, type `/dis export`, copy the text and paste it in
+help, type `/dis export` (or press **Share my counts** in the options window), copy
+the text and paste it in
 [this form](https://forms.gle/FH7qB6KA5ituWatt8). It only has counts and a random
 code, no names or realms. Epics from item level 56 up and blues below 21 help
 the most.

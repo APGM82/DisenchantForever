@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.47
+
+- The window that `/dis export` opens now has a link to a form, for anyone who wants to send in their counts and help correct the numbers. There is also a **Share my counts** button in the options window that opens it. The addon still sends nothing by itself.
+
 ## 1.46
 
 - Green weapons of item level 21 to 30 now show Greater Magic Essence. They showed Astral, which is worth a lot more, so the addon could tell you to disenchant weapons that were better sold.
