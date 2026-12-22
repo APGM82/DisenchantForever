@@ -1,14 +1,16 @@
 # Changelog
 
-## Unreleased
+## 1.46
 
 - Green weapons of item level 21 to 30 now show Greater Magic Essence. They showed Astral, which is worth a lot more, so the addon could tell you to disenchant weapons that were better sold.
 - Blue weapons of item level 16 to 20 show the essence and dust they give in Forever instead of a shard.
 - Epics from item level 56 up do not always give a Nexus Crystal. They are marked as unconfirmed and get no price or advice for now, same as blue armour below 21, blue weapons below 16 and a few odd blues such as the Scarlet Belt.
 - Blues from item level 56 up have a 0.5% chance of a Nexus Crystal.
+- The advice now takes the 5% auction house cut into account, both for the item and for the materials. With close prices it could send you to the auction house when a vendor paid more.
 - New switch for the Arcane Salvager: the small icon in the bottom left corner of the button, the options window or `/dis salvager`. With it on, tooltips show the materials, value and advice for disenchanting next to one. It is an estimate, only greens change, and it is off by default.
 - The addon now learns from your disenchants. It counts what each one gives, by weapon or armour, quality and level range, and the tooltips lean towards it bit by bit. If the built-in numbers are clearly wrong it goes by yours, and where nothing was confirmed it shows a value after 30 disenchants and advice after 100.
 - `/dis export` shows those counts as text and `/dis forget` deletes them. Nothing is sent anywhere.
+- Updated the list of items the game does not let you disenchant.
 - There is a new file, so restart the game after updating; a /reload is not enough.
 
 ## 1.45

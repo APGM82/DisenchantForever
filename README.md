@@ -44,7 +44,8 @@ your bags.
 - **Sell or disenchant?** With [Auctionator](https://www.curseforge.com/wow/addons/auctionator)
   installed, each material shows its auction price, the tooltip adds up the
   average value of disenchanting, and it tells you whether that beats selling
-  the item to a vendor or at the auction house. Without Auctionator you still
+  the item to a vendor or at the auction house, once the 5% auction house cut
+  is taken off. Without Auctionator you still
   see the materials, just without prices. On WoW Forever, Auctionator itself
   only prices disenchanting for much later expansions, so it shows nothing
   here.
@@ -170,7 +171,7 @@ the server. The brackets come straight from the WoW Forever client. The
 materials, chances and amounts come from
 [vmangos](https://github.com/vmangos/core), which reproduces Classic 1.12, and
 were checked against [cmangos](https://github.com/cmangos/classic-db). The two
-disagree in only two small places, which are noted in the code.
+disagree in only two small places.
 
 They were also checked against the disenchants recorded on Wowhead for WoW
 Forever, and where Forever does something else the addon follows Forever:
