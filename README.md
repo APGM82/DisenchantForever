@@ -209,8 +209,13 @@ confirmed yet, you get a value after 30 disenchants and advice after 100.
 When it cannot tell for sure what gave what (two items gone at once, a fight,
 the salvager buff running out halfway) it leaves that one out.
 
-Nothing is sent anywhere: it all stays on your computer. `/dis export` shows
-the counts if you are curious.
+The addon sends nothing anywhere: it all stays on your computer.
+
+Some items still show as unconfirmed. If you disenchant a lot and want to
+help, type `/dis export`, copy the text and paste it in
+[this form](https://forms.gle/FH7qB6KA5ituWatt8). It only has counts and a random
+code, no names or realms. Epics from item level 56 up and blues below 21 help
+the most.
 
 ## Installation
 
