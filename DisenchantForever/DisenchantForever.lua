@@ -205,6 +205,7 @@ end
 local M = ns.materials
 local SALVAGER_ITEM, SALVAGER_ICON = 279985, 986482
 local SALVAGER_BUFF = 1283701
+local AFTER_CUT = 0.95            -- la casa de subastas se queda un 5%
 local CALLER = "Disenchant Forever"     -- Auctionator pide el nombre de quien pregunta
 
 local DetailedLevel = (C_Item and C_Item.GetDetailedItemLevelInfo) or _G.GetDetailedItemLevelInfo
@@ -342,11 +343,12 @@ local function AddDisenchantLines(tooltip, item)
     -- con precios a medias solo se puede decir si ya gana desencantar
     if total > 0 and not row.few then
         local best, where = sellPrice, "Better to sell to a vendor"
-        local auction = AuctionPrice(item)
-        if auction and auction > best then
+        local auction = (AuctionPrice(item) or 0) * AFTER_CUT
+        if auction > best then
             best, where = auction, "Better to sell at the auction house"
         end
-        if total > best then
+        -- los materiales tambien se venden en la subasta
+        if total * AFTER_CUT > best then
             tooltip:AddLine(L["Better to disenchant"], 0.3, 1, 0.3)
         elseif complete then
             tooltip:AddLine(L[where], 1, 0.6, 0.2)

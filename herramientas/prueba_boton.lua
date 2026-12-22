@@ -590,6 +590,24 @@ ui = Login({ salvager = true }, { knows = true, info = { 2, 28, 10, 4 }, salvage
 Hover(ui)
 expect("nombre del juego, sin Auctionator", GameTooltip.right["Disenchant (Recuperador Arcano)"], "")
 
+print("-- la comision de la subasta")
+-- Machacabatallas: 26p 95c en la tienda, 27p en la subasta
+local MACE = { [10939] = 448, [10940] = 500, [10978] = 442, item = 2700 }
+local function Advice(vendor, auction)
+    MACE.item = auction
+    Hover(Login(nil, { knows = true, info = { 2, 25, vendor, 2 }, prices = MACE }))
+    for _, line in ipairs(GameTooltip.lines) do
+        if tostring(line):find("^Better") then return line end
+    end
+end
+expect("27p en la subasta son menos que 26p 95c", Advice(2695, 2700), "Better to sell to a vendor")
+expect("el valor que se ve no cambia", GameTooltip.right["Disenchant"], "0g 9s 23c")
+expect("29p ya compensan", Advice(2695, 2900), "Better to sell at the auction house")
+expect("desencantar por poco no compensa", Advice(900, nil), "Better to sell to a vendor")
+expect("con mas margen si", Advice(870, nil), "Better to disenchant")
+expect("contra la subasta se comparan igual", Advice(10, 915), "Better to disenchant")
+expect("y al reves", Advice(10, 930), "Better to sell at the auction house")
+
 print("-- aprender de lo que se desencanta")
 DisenchantForeverData = nil
 local casts = 0
