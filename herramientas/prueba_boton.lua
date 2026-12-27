@@ -92,6 +92,7 @@ local function Setup(opts)
     UIParent = NewFrame()
     GameTooltip, ItemRefTooltip = NewFrame(), NewFrame()
     GameTooltip.shown = false
+    ITEM_SOULBOUND, ITEM_BIND_ON_PICKUP = "Soulbound", "Binds when picked up"
     CreateFrame = function(_, name, _, template)
         local f = NewFrame(name, template)
         frames[#frames + 1] = f
@@ -107,7 +108,7 @@ local function Setup(opts)
         end,
         GetContainerItemInfo = function(bag, slot)
             if bag == 0 and slot == 1 and not state.bagEmpty then
-                return { hyperlink = opts.item or GREEN, quality = 2, iconFileID = 123 }
+                return { hyperlink = opts.item or GREEN, quality = 2, iconFileID = 123, isBound = opts.bound }
             end
         end,
     }
@@ -607,6 +608,36 @@ expect("desencantar por poco no compensa", Advice(900, nil), "Better to sell to 
 expect("con mas margen si", Advice(870, nil), "Better to disenchant")
 expect("contra la subasta se comparan igual", Advice(10, 915), "Better to disenchant")
 expect("y al reves", Advice(10, 930), "Better to sell at the auction house")
+
+print("-- lo ligado no se subasta")
+local function BoundAdvice(vendor, auction, bound)
+    MACE.item = auction
+    Hover(Login(nil, { knows = true, info = { 2, 25, vendor, 2 }, prices = MACE, bound = bound }))
+    return Has("Better to sell at the auction house") and "auction"
+        or Has("Better to sell to a vendor") and "vendor" or Has("Better to disenchant") and "disenchant"
+end
+expect("boton, sin ligar", BoundAdvice(2695, 9000, false), "auction")
+expect("boton, ligado: a la tienda", BoundAdvice(2695, 9000, true), "vendor")
+expect("boton, ligado: o a desencantar", BoundAdvice(10, 9000, true), "disenchant")
+
+-- la ventanita de un objeto cualquiera, con sus lineas ya escritas por el juego
+local function ItemAdvice(second)
+    MACE.item = 9000
+    Login(nil, { knows = true, info = { 2, 25, 2695, 2 }, prices = MACE })
+    GameTooltip:SetOwner(UIParent)
+    GameTooltip.GetName = function() return "GameTooltip" end
+    GameTooltip.NumLines = function() return 2 end
+    GameTooltip.GetItem = function() return "Mace", GREEN end
+    GameTooltipTextLeft1, GameTooltipTextLeft2 = NewFrame(), NewFrame()
+    GameTooltipTextLeft1:SetText("Mace")
+    GameTooltipTextLeft2:SetText(second)
+    GameTooltip.scripts.OnTooltipSetItem(GameTooltip)
+    return Has("Better to sell at the auction house") and "auction" or Has("Better to sell to a vendor") and "vendor"
+end
+expect("ventanita, se liga al equiparlo", ItemAdvice("Binds when equipped"), "auction")
+expect("ventanita, ligado", ItemAdvice("Soulbound"), "vendor")
+expect("ventanita, se liga al recogerlo", ItemAdvice("Binds when picked up"), "vendor")
+expect("ventanita, texto secreto: como antes", ItemAdvice(SECRET), "auction")
 
 print("-- aprender de lo que se desencanta")
 DisenchantForeverData = nil

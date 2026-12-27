@@ -45,7 +45,8 @@ your bags.
   installed, each material shows its auction price, the tooltip adds up the
   average value of disenchanting, and it tells you whether that beats selling
   the item to a vendor or at the auction house, once the 5% auction house cut
-  is taken off. Without Auctionator you still
+  is taken off. Soulbound items are only compared with the vendor.
+  Without Auctionator you still
   see the materials, just without prices. On WoW Forever, Auctionator itself
   only prices disenchanting for much later expansions, so it shows nothing
   here.

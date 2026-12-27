@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Soulbound items, and items that bind when picked up, are no longer compared with the auction house: the advice is only between a vendor and disenchanting.
+
 ## 1.47
 
 - The window that `/dis export` opens now has a link to a form, for anyone who wants to send in their counts and help correct the numbers. There is also a **Share my counts** button in the options window that opens it. The addon still sends nothing by itself.

@@ -36,6 +36,7 @@ local button, banButton, optionsButton, salvagerButton, icon, countText, nameTex
 local options
 local spellName
 local current           -- enlace del objeto al que apunta el boton
+local currentBound      -- si ese objeto esta ligado
 local pending           -- refresco pendiente hasta salir de combate
 local positionPending   -- recolocar pendiente hasta salir de combate
 local tooltipError      -- ultimo fallo al escribir en una ventanita, para /dis status
@@ -119,17 +120,18 @@ local function KnowsDisenchant()
 end
 
 -- dos firmas posibles segun la version
+-- enlace, calidad, icono y si esta ligado
 local function SlotContents(bag, slot)
     if not ContainerInfo then return nil end
 
     local info = ContainerInfo(bag, slot)
     if type(info) == "table" then
-        return info.hyperlink, info.quality, info.iconFileID
+        return info.hyperlink, info.quality, info.iconFileID, info.isBound
     end
 
     -- firma antigua
-    local texture, _, _, quality, _, _, link = ContainerInfo(bag, slot)
-    return link, quality, texture
+    local texture, _, _, quality, _, _, link, _, _, _, bound = ContainerInfo(bag, slot)
+    return link, quality, texture, bound
 end
 
 local function ClassOf(link)
@@ -188,11 +190,11 @@ local function FindNext()
     local first, total = nil, 0
     for bag = 0, 4 do
         for slot = 1, (NumSlots(bag) or 0) do
-            local link, quality, texture = SlotContents(bag, slot)
+            local link, quality, texture, bound = SlotContents(bag, slot)
             if IsCandidate(link, quality) then
                 total = total + 1
                 if not first then
-                    first = { bag = bag, slot = slot, link = link, texture = texture }
+                    first = { bag = bag, slot = slot, link = link, texture = texture, bound = bound }
                 end
             end
         end
@@ -283,8 +285,29 @@ local function OwnLine(row)
         or "From %d disenchants of your own"], row.own)
 end
 
--- lo que sale y si compensa; false si el objeto no se desencanta
-local function AddDisenchantLines(tooltip, item)
+-- los textos del juego para lo que no se puede subastar; no todos existen en cada cliente
+local BOUND_TEXTS = {}
+for _, name in ipairs({ "ITEM_SOULBOUND", "ITEM_BIND_ON_PICKUP", "ITEM_BIND_QUEST", "ITEM_ACCOUNTBOUND",
+    "ITEM_BIND_TO_ACCOUNT", "ITEM_BNETACCOUNTBOUND", "ITEM_BIND_TO_BNETACCOUNT" }) do
+    if _G[name] then BOUND_TEXTS[_G[name]] = true end
+end
+
+-- si la ventanita dice que esta ligado; el enlace solo no lo dice
+local function TooltipSaysBound(tooltip)
+    local name = tooltip:GetName()
+    if not name then return false end
+    for i = 2, tooltip:NumLines() or 0 do
+        local line = _G[name .. "TextLeft" .. i]
+        local text = line and line:GetText()
+        -- en combate puede llegar un valor secreto
+        if text and not (issecretvalue and issecretvalue(text)) and BOUND_TEXTS[text] then return true end
+    end
+    return false
+end
+
+-- lo que sale y si compensa; false si el objeto no se desencanta.
+-- Lo ligado no se compara con la subasta
+local function AddDisenchantLines(tooltip, item, bound)
     local gold, text = S.colors.gold, S.colors.text
 
     -- su botin lo decide el servidor: no hay tramo ni precio que dar
@@ -343,7 +366,7 @@ local function AddDisenchantLines(tooltip, item)
     -- con precios a medias solo se puede decir si ya gana desencantar
     if total > 0 and not row.few then
         local best, where = sellPrice, "Better to sell to a vendor"
-        local auction = (AuctionPrice(item) or 0) * AFTER_CUT
+        local auction = bound and 0 or (AuctionPrice(item) or 0) * AFTER_CUT
         if auction > best then
             best, where = auction, "Better to sell at the auction house"
         end
@@ -358,8 +381,8 @@ local function AddDisenchantLines(tooltip, item)
 end
 
 -- un fallo aqui no puede romper la ventanita de los objetos
-local function SafeDisenchantLines(tooltip, item)
-    local ok, added = pcall(AddDisenchantLines, tooltip, item)
+local function SafeDisenchantLines(tooltip, item, bound)
+    local ok, added = pcall(AddDisenchantLines, tooltip, item, bound)
     if not ok then
         tooltipError = added
         return false
@@ -376,7 +399,7 @@ local function OnItemTooltip(tooltip, data)
         -- en combate puede llegar un valor secreto
         if issecretvalue and issecretvalue(link) then return end
         local item = link or (data and data.id)
-        if item and AddDisenchantLines(tooltip, item) then tooltip:Show() end
+        if item and AddDisenchantLines(tooltip, item, TooltipSaysBound(tooltip)) then tooltip:Show() end
     end)
     if not ok then tooltipError = err end
 end
@@ -693,7 +716,7 @@ function Refresh()
         nameText:SetText(spellName and L["nothing to disenchant"]
             or ("|cffff5555" .. L["no spell"] .. "|r"))
     else
-        current = target.link
+        current, currentBound = target.link, target.bound
         button:SetAttribute("macrotext", Order(target))
 
         icon:SetTexture(target.texture or "Interface\\Icons\\INV_Enchant_Disenchant")
@@ -1242,7 +1265,7 @@ local function Build()
         GameTooltip:AddLine("Disenchant Forever")
         if current then
             GameTooltip:AddLine(current)
-            if db.materiales then SafeDisenchantLines(GameTooltip, current) end
+            if db.materiales then SafeDisenchantLines(GameTooltip, current, currentBound) end
             GameTooltip:AddLine(" ")
         end
         GameTooltip:AddLine(L["Left click: disenchant the item shown."], 1, 1, 1)
