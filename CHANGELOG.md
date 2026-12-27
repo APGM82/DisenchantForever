@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.48
 
 - Soulbound items, and items that bind when picked up, are no longer compared with the auction house: the advice is only between a vendor and disenchanting.
 
